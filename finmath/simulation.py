@@ -13,6 +13,8 @@ from statistics import mean, stdev
 
 from finmath.agents import Fundamentalist, NoiseTrader, SpotDealer, TrendFollower
 from finmath.market import Market, Order, Portfolio, Side, Trade
+from finmath.hedging import (HedgeAccount, HedgeContext, HedgeDecision, HedgeOrderExecution,
+                             HedgePluginInfo, HedgeReport, HedgeSpec, load_hedgers)
 
 
 @dataclass(frozen=True)
@@ -45,6 +47,7 @@ class SimulationConfig:
     flow_depth_floor_btc: float = 1.0
     news_volatility: float = 0.0
     price_mark: str = "last_trade"
+    hedgers: tuple[HedgeSpec, ...] = ()
 
     def __post_init__(self):
         if not isinstance(self.participants, tuple) or not self.participants:
@@ -54,6 +57,11 @@ class SimulationConfig:
         ids = [p.strategy.trader_id for p in self.participants]
         if len(set(ids)) != len(ids):
             raise ValueError("Participant IDs must be unique")
+        if not isinstance(self.hedgers, tuple) or not all(isinstance(h, HedgeSpec) for h in self.hedgers):
+            raise ValueError("hedgers must be a tuple of HedgeSpec objects")
+        all_ids = ids + [h.trader_id for h in self.hedgers]
+        if len(set(all_ids)) != len(all_ids):
+            raise ValueError("Spot and hedge account IDs must be unique")
         if not any(isinstance(p.strategy, SpotDealer) for p in self.participants):
             raise ValueError("At least one spot dealer is required")
         if isinstance(self.steps, bool) or not isinstance(self.steps, int) or self.steps < 1:
@@ -119,6 +127,7 @@ class StepRecord:
     quoted_depth_btc: float = 0.0
     next_flow_reference: float | None = None
     last_trade_price: float | None = None
+    hedge_reports: tuple[HedgeReport, ...] = ()
 
     @property
     def volume_btc(self) -> float:
@@ -131,6 +140,7 @@ class SimulationResult:
     seed: int
     initial_accounts: tuple[AccountSnapshot, ...]
     records: tuple[StepRecord, ...]
+    hedge_plugins: tuple[HedgePluginInfo, ...] = ()
 
     @property
     def prices(self) -> tuple[float, ...]:
@@ -169,7 +179,8 @@ def _snapshots(market: Market) -> tuple[AccountSnapshot, ...]:
 def run(config: SimulationConfig, seed: int) -> SimulationResult:
     """Run isolated state using only a local RNG for order/dealer scheduling.
 
-    All strategies decide on one pre-step history before any execution.
+    Ordinary spot strategies decide on one pre-step history before execution.
+    External hedgers then observe a common post-spot/pre-hedge snapshot.
     Dealer order is shuffled to randomize priority for equal quote prices;
     incoming orders are shuffled independently. Optional deterministic anchors
     support mechanism experiments; defaults preserve the original model.
@@ -182,8 +193,11 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
     rng = Random(seed)
     noise_rng = Random(f"{seed}:noise")
     news_rng = Random(f"{seed}:news")
+    hedge_rng = Random(f"{seed}:hedge_execution")
+    hedgers = load_hedgers(config.hedgers, seed)
     portfolios = {p.strategy.trader_id: Portfolio(p.initial_cash, p.initial_btc)
                   for p in config.participants}
+    portfolios.update({h.trader_id: Portfolio(h.initial_cash, h.initial_btc) for h in config.hedgers})
     history = list(config.initial_history)
     market = Market(portfolios, initial_spot=history[-1], fee_rate=config.fee_rate)
     initial_accounts = _snapshots(market)
@@ -241,6 +255,42 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
         fills = []
         for order in orders:
             fills.extend(market.execute(order))
+        # 4b. All hedge agents observe the same post-spot/pre-hedge snapshot.
+        # Factories never receive Market or live Portfolio references.
+        pending_hedges = []
+        if hedgers:
+            spot_flow = sum(t.quantity if t.taker_id == t.buyer_id else -t.quantity for t in fills)
+            provisional_depth = max(config.flow_depth_floor_btc,
+                                    sum(q.quantity for q in quotes if q.side == Side.BUY),
+                                    sum(q.quantity for q in quotes if q.side == Side.SELL))
+            decision_spot = (flow_reference * exp(config.flow_impact * spot_flow / provisional_depth)
+                             if config.price_mark == "flow_reference" else market.spot)
+            remaining_quotes = market.remaining_quotes()
+            spot_trades = tuple(fills)
+            for spec, agent, _ in hedgers:
+                account = portfolios[spec.trader_id]
+                before = HedgeAccount(spec.trader_id, account.cash, account.btc)
+                context = HedgeContext(step, (step + 1) * config.step_years, config.step_years,
+                                       opening_spot, decision_spot, known_history + (decision_spot,),
+                                       before, remaining_quotes, spot_trades, config.fee_rate)
+                decision = agent.on_step(context)
+                if not isinstance(decision, HedgeDecision):
+                    raise ValueError(f"Hedger {spec.trader_id} must return HedgeDecision")
+                if any(o.trader_id != spec.trader_id for o in decision.orders):
+                    raise ValueError(f"Hedger {spec.trader_id} may only submit its own orders")
+                pending_hedges.append((agent, context, decision))
+            # Validate every batch before the first hedge execution. Shuffle
+            # only plugin priority, preserving each plugin's declared order.
+            hedge_rng.shuffle(pending_hedges)
+        executed_hedges = []
+        for agent, context, decision in pending_hedges:
+            executions = []
+            for order in decision.orders:
+                executed = tuple(market.execute(order))
+                fills.extend(executed)
+                orders.append(order)
+                executions.append(HedgeOrderExecution(order, executed))
+            executed_hedges.append((agent, context, decision, tuple(executions)))
         # New opt-in reference: signed EXECUTED taker flow, normalized by posted
         # depth. Unlike last-trade anchoring it does not add a half-spread per
         # print, and balanced executed flow leaves the reference unchanged.
@@ -258,6 +308,15 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             # makes the updated public price visible next step without a
             # second last-print delay in the flow feedback loop.
             market.spot = flow_reference
+
+        hedge_reports = []
+        for agent, context, decision, executions in executed_hedges:
+            account = portfolios[context.account.trader_id]
+            report = HedgeReport(step, (step + 1) * config.step_years, context.spot, market.spot,
+                                 context.account, HedgeAccount(context.account.trader_id, account.cash, account.btc),
+                                 decision, executions)
+            hedge_reports.append(report)
+            agent.on_execution(report)
 
         # 5. Append exactly one closing price, even when there were no trades.
         history.append(market.spot)
@@ -280,6 +339,7 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             quoted_depth_btc=depth,
             next_flow_reference=flow_reference if config.dealer_anchor == "order_flow" else None,
             last_trade_price=last_trade_price,
+            hedge_reports=tuple(hedge_reports),
         ))
 
-    return SimulationResult(config, seed, initial_accounts, tuple(records))
+    return SimulationResult(config, seed, initial_accounts, tuple(records), tuple(h[2] for h in hedgers))

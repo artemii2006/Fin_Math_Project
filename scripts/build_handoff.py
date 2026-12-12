@@ -39,7 +39,7 @@ def build(output: Path) -> Path:
             dependencies[package] = None
     manifest = dict(
         snapshot="participant1-2026-12-12",
-        status="Technical spot-market handoff; not calibrated, no option integration yet",
+        status="Spot market and external BTC hedge hooks ready; option ledger and calibration pending",
         created_at_utc=datetime.now(timezone.utc).isoformat(),
         python=platform.python_version(), dependencies=dependencies,
         file_count=len(files), files_sha256=hashes,

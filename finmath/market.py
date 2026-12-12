@@ -145,3 +145,12 @@ class Market:
             if remaining == 0:
                 break
         return fills
+
+    def remaining_quotes(self) -> tuple[Order, ...]:
+        """Immutable copies of remaining posted depth, not reserved funding.
+
+        Capturing this view never refreshes quotes or advances time. Multiple
+        agents may observe the same volume; funds are rechecked on execution.
+        """
+        return tuple(Order(q.order.trader_id, q.order.side, q.remaining,
+                           q.order.limit_price) for q in self._quotes if q.remaining > 0)
