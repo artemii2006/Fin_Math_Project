@@ -1,5 +1,9 @@
 """Option pricing, Greeks, implied volatility and hedging.
 
+This package is independent of the spot engine in finmath.market /
+finmath.simulation. Integration points (option positions, hedge callback)
+are added by mutual agreement with Participant 1; see PARTICIPANT_2.md.
+
 Units (must match the spot engine):
   spot, strike, payoff, premium : USD per 1 BTC
   quantity                      : BTC (1 contract = 1 BTC unless stated)
@@ -13,6 +17,12 @@ from .pricing import (
     black_scholes_greeks,
     implied_volatility,
 )
+from .hedge import (
+    HedgePlan,
+    plan_hedge,
+    compute_limit_price,
+    to_order_args,
+)
 
 __all__ = [
     "OptionType",
@@ -20,4 +30,8 @@ __all__ = [
     "black_scholes_price",
     "black_scholes_greeks",
     "implied_volatility",
+    "HedgePlan",
+    "plan_hedge",
+    "compute_limit_price",
+    "to_order_args",
 ]
