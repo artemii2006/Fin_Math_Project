@@ -1,4 +1,4 @@
-"""Option pricing, Greeks, implied volatility and hedging.
+"""Participant 2: option pricing, Greeks, implied volatility and hedging.
 
 This package is independent of the spot engine in finmath.market /
 finmath.simulation. Integration points (option positions, hedge callback)
@@ -23,15 +23,30 @@ from .hedge import (
     compute_limit_price,
     to_order_args,
 )
+from .positions import (
+    OptionContract,
+    OptionPosition,
+    position_delta_btc,
+    portfolio_delta_btc,
+    position_payoff_usd,
+)
 
 __all__ = [
+    # pricing
     "OptionType",
     "Greeks",
     "black_scholes_price",
     "black_scholes_greeks",
     "implied_volatility",
+    # hedge
     "HedgePlan",
     "plan_hedge",
     "compute_limit_price",
     "to_order_args",
+    # positions
+    "OptionContract",
+    "OptionPosition",
+    "position_delta_btc",
+    "portfolio_delta_btc",
+    "position_payoff_usd",
 ]
