@@ -1,0 +1,11 @@
+{
+  "mean_daily_return": 0.0004163871062727657,
+  "annualized_volatility": 0.514828628967658,
+  "skewness": -0.15291652969132857,
+  "pearson_kurtosis": 7.331985566224056,
+  "acf_return_lag1": -0.023680788842127223,
+  "acf_abs_return_lag1": 0.16748302071011975,
+  "acf_abs_return_lag5": 0.07171514063936317,
+  "acf_abs_return_lag20": 0.007491699966461135,
+  "zero_return_fraction": 0.0
+}

@@ -7,11 +7,11 @@ Implementation generated with OpenAI Codex, 2026-12-12.
 """
 
 from dataclasses import dataclass, replace
-from math import isfinite, log, sqrt
+from math import exp, isfinite, log, sqrt
 from random import Random
 from statistics import mean, stdev
 
-from finmath.agents import Fundamentalist, SpotDealer, TrendFollower
+from finmath.agents import Fundamentalist, NoiseTrader, SpotDealer, TrendFollower
 from finmath.market import Market, Order, Portfolio, Side, Trade
 
 
@@ -19,12 +19,12 @@ from finmath.market import Market, Order, Portfolio, Side, Trade
 class Participant:
     """Immutable initial conditions; run() creates fresh mutable portfolios."""
 
-    strategy: Fundamentalist | TrendFollower | SpotDealer
+    strategy: Fundamentalist | TrendFollower | NoiseTrader | SpotDealer
     initial_cash: float
     initial_btc: float
 
     def __post_init__(self):
-        if not isinstance(self.strategy, (Fundamentalist, TrendFollower, SpotDealer)):
+        if not isinstance(self.strategy, (Fundamentalist, TrendFollower, NoiseTrader, SpotDealer)):
             raise ValueError("Unsupported strategy")
         # Reuse the portfolio's finite, nonnegative balance validation.
         Portfolio(self.initial_cash, self.initial_btc)
@@ -41,6 +41,10 @@ class SimulationConfig:
     dealer_anchor: str = "last_trade"
     fundamental_anchor: str = "fixed"
     fundamental_window: int = 20
+    flow_impact: float = 0.15
+    flow_depth_floor_btc: float = 1.0
+    news_volatility: float = 0.0
+    price_mark: str = "last_trade"
 
     def __post_init__(self):
         if not isinstance(self.participants, tuple) or not self.participants:
@@ -64,13 +68,25 @@ class SimulationConfig:
             raise ValueError("initial_history must be a nonempty tuple of positive finite prices")
         if not isfinite(self.fee_rate) or not 0 <= self.fee_rate < 1:
             raise ValueError("fee_rate must be in [0, 1)")
-        if self.dealer_anchor not in ("last_trade", "previous_midquote", "fixed_initial"):
+        if self.dealer_anchor not in ("last_trade", "previous_midquote", "fixed_initial", "order_flow"):
             raise ValueError("Unknown dealer_anchor")
-        if self.fundamental_anchor not in ("fixed", "moving_average"):
+        if self.fundamental_anchor not in ("fixed", "moving_average", "public_news"):
             raise ValueError("Unknown fundamental_anchor")
         if (isinstance(self.fundamental_window, bool) or not isinstance(self.fundamental_window, int)
                 or self.fundamental_window < 1):
             raise ValueError("fundamental_window must be a positive integer")
+        if not isfinite(self.flow_impact) or not 0 <= self.flow_impact <= 1:
+            raise ValueError("flow_impact must be in [0, 1]")
+        if not isfinite(self.flow_depth_floor_btc) or self.flow_depth_floor_btc <= 0:
+            raise ValueError("flow_depth_floor_btc must be finite and positive")
+        if not isfinite(self.news_volatility) or not 0 <= self.news_volatility <= 2:
+            raise ValueError("news_volatility must be annualized and in [0, 2]")
+        if self.news_volatility and self.fundamental_anchor != "public_news":
+            raise ValueError("Nonzero news_volatility requires public_news anchor")
+        if self.price_mark not in ("last_trade", "flow_reference"):
+            raise ValueError("Unknown price_mark")
+        if self.price_mark == "flow_reference" and self.dealer_anchor != "order_flow":
+            raise ValueError("flow_reference marking requires order_flow dealer anchor")
 
 
 @dataclass(frozen=True)
@@ -98,6 +114,11 @@ class StepRecord:
     dealer_mid: float | None = None
     fundamental_shift: float = 0.0
     dealer_anchor_fallback: bool = False
+    fundamental_multiplier: float = 1.0
+    signed_flow_btc: float = 0.0
+    quoted_depth_btc: float = 0.0
+    next_flow_reference: float | None = None
+    last_trade_price: float | None = None
 
     @property
     def volume_btc(self) -> float:
@@ -152,12 +173,15 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
     Dealer order is shuffled to randomize priority for equal quote prices;
     incoming orders are shuffled independently. Optional deterministic anchors
     support mechanism experiments; defaults preserve the original model.
-    No stochastic price shocks are added. Different seeds need not yield different
+    Optional noise agents use a separate RNG, public news changes beliefs, not
+    traded prices. Legacy configs do not consume either RNG. Seeds need not yield different
     outcomes if order priority is immaterial.
     """
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise ValueError("seed must be a nonnegative integer")
     rng = Random(seed)
+    noise_rng = Random(f"{seed}:noise")
+    news_rng = Random(f"{seed}:news")
     portfolios = {p.strategy.trader_id: Portfolio(p.initial_cash, p.initial_btc)
                   for p in config.participants}
     history = list(config.initial_history)
@@ -168,16 +192,24 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
     records = []
     previous_midquote = history[-1]
     initial_spot = history[-1]
+    flow_reference = initial_spot
+    news_log = 0.0
+    last_trade_price = initial_spot
 
     for step in range(config.steps):
         # 1. Freeze public information. Current-step fills are not visible yet.
         known_history = tuple(history)
         opening_spot = known_history[-1]
+        if config.fundamental_anchor == "public_news" and config.news_volatility:
+            sigma = config.news_volatility
+            news_log += -0.5 * sigma ** 2 * config.step_years + sigma * sqrt(config.step_years) * news_rng.gauss(0, 1)
+        fundamental_multiplier = exp(news_log) if config.fundamental_anchor == "public_news" else 1.0
 
         # 2. Refresh all dealers together. Alternative reference prices are
         # experimental controls; none of them directly sets the traded price.
         fallback = config.dealer_anchor == "previous_midquote" and previous_midquote is None
-        dealer_mid = (initial_spot if config.dealer_anchor == "fixed_initial" else
+        dealer_mid = (flow_reference if config.dealer_anchor == "order_flow" else
+                      initial_spot if config.dealer_anchor == "fixed_initial" else
                       previous_midquote if config.dealer_anchor == "previous_midquote" and not fallback
                       else opening_spot)
         dealer_sequence = list(dealers)
@@ -195,10 +227,12 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
         fundamental_shift = (mean(known_history[-config.fundamental_window:]) - initial_spot
                              if config.fundamental_anchor == "moving_average" else 0.0)
         for trader in traders:
-            strategy = (replace(trader, fundamental_value=trader.fundamental_value + fundamental_shift)
-                        if isinstance(trader, Fundamentalist) and config.fundamental_anchor == "moving_average"
+            strategy = (replace(trader, fundamental_value=trader.fundamental_value * fundamental_multiplier + fundamental_shift)
+                        if isinstance(trader, Fundamentalist) and config.fundamental_anchor != "fixed"
                         else trader)
-            order = strategy.make_order(known_history, portfolios[trader.trader_id], config.fee_rate)
+            order = (strategy.make_order(known_history, portfolios[trader.trader_id], config.fee_rate, rng=noise_rng)
+                     if isinstance(strategy, NoiseTrader) else
+                     strategy.make_order(known_history, portfolios[trader.trader_id], config.fee_rate))
             if order is not None:
                 orders.append(order)
 
@@ -207,6 +241,23 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
         fills = []
         for order in orders:
             fills.extend(market.execute(order))
+        # New opt-in reference: signed EXECUTED taker flow, normalized by posted
+        # depth. Unlike last-trade anchoring it does not add a half-spread per
+        # print, and balanced executed flow leaves the reference unchanged.
+        signed_flow = sum(t.quantity if t.taker_id == t.buyer_id else -t.quantity for t in fills)
+        depth = max(config.flow_depth_floor_btc,
+                    sum(q.quantity for q in quotes if q.side == Side.BUY),
+                    sum(q.quantity for q in quotes if q.side == Side.SELL))
+        if config.dealer_anchor == "order_flow":
+            flow_reference *= exp(config.flow_impact * signed_flow / depth)
+        if fills:
+            last_trade_price = fills[-1].price
+        if config.price_mark == "flow_reference":
+            # Explicit alternative mark: post-flow reference, not a fictional
+            # execution. Trade prices/cash transfers remain untouched. This
+            # makes the updated public price visible next step without a
+            # second last-print delay in the flow feedback loop.
+            market.spot = flow_reference
 
         # 5. Append exactly one closing price, even when there were no trades.
         history.append(market.spot)
@@ -224,6 +275,11 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             dealer_mid=dealer_mid,
             fundamental_shift=fundamental_shift,
             dealer_anchor_fallback=fallback,
+            fundamental_multiplier=fundamental_multiplier,
+            signed_flow_btc=signed_flow,
+            quoted_depth_btc=depth,
+            next_flow_reference=flow_reference if config.dealer_anchor == "order_flow" else None,
+            last_trade_price=last_trade_price,
         ))
 
     return SimulationResult(config, seed, initial_accounts, tuple(records))

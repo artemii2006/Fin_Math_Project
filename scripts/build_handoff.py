@@ -18,8 +18,9 @@ def build(output: Path) -> Path:
     root = Path(__file__).resolve().parents[1]
     output.mkdir(parents=True, exist_ok=True)
     directories = ("finmath", "tests", "examples", "docs", "scripts", "data",
-                   "output/diagnostics", "output/btc_comparison", "output/cycle_experiments")
-    files = [root / name for name in ("README.md", "pyproject.toml", ".gitignore")]
+                   "output/diagnostics", "output/btc_comparison", "output/cycle_experiments",
+                   "output/spot_validation")
+    files = [root / name for name in ("README.md", "pyproject.toml", ".gitignore", ".gitattributes")]
     allowed_suffixes = {".py", ".md", ".toml", ".csv", ".json", ".png", ".zip", ".CHECKSUM"}
     for directory in directories:
         files.extend(p for p in (root / directory).rglob("*") if p.is_file()

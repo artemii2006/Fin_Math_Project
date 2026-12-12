@@ -18,7 +18,7 @@ from pathlib import Path
 import platform
 from statistics import mean, stdev
 
-from finmath.agents import Fundamentalist, SpotDealer, TrendFollower
+from finmath.agents import Fundamentalist, NoiseTrader, SpotDealer, TrendFollower
 from finmath.market import Side
 from finmath.simulation import Participant, SimulationConfig, SimulationResult, run
 
@@ -69,10 +69,15 @@ def diagnose(result: SimulationResult) -> Diagnostics:
         for trader in traders:
             if trader.trader_id in submitted_ids:
                 continue
-            if isinstance(trader, TrendFollower) and len(history) <= trader.lookback:
+            if isinstance(trader, NoiseTrader):
+                # Its random target is not reconstructed from a later RNG
+                # state. This category intentionally combines inactivity,
+                # zero target change and funding constraints.
+                reason = "noise_no_order"
+            elif isinstance(trader, TrendFollower) and len(history) <= trader.lookback:
                 reason = "insufficient_history"
             else:
-                reference = (trader.fundamental_value + record.fundamental_shift if isinstance(trader, Fundamentalist)
+                reference = (trader.fundamental_value * record.fundamental_multiplier + record.fundamental_shift if isinstance(trader, Fundamentalist)
                              else history[-1 - trader.lookback])
                 # Fundamentalists trade toward value, trend followers away
                 # from the historical reference in the direction of change.
@@ -108,9 +113,13 @@ def diagnose(result: SimulationResult) -> Diagnostics:
                 no_trade_reasons[no_trade_reason] += 1
 
         dealer_btc = [a.btc for a in record.accounts if a.trader_id in dealer_ids]
+        opening_last_print = (record.opening_spot if config.price_mark == "last_trade" else
+                              result.records[record.step - 1].last_trade_price if record.step else
+                              config.initial_history[-1])
         row = dict(
             step=record.step, analysis=analysis, opening_spot=record.opening_spot,
             closing_spot=record.closing_spot, log_return=record.log_return,
+            last_trade_price=record.last_trade_price, opening_last_trade_price=opening_last_print,
             best_bid=bid, best_ask=ask, quoted_spread=spread, opening_midquote=midquote,
             locked_or_crossed=invalid_book, volume_btc=record.volume_btc,
             orders=len(record.orders), trades=len(record.trades),
@@ -120,7 +129,7 @@ def diagnose(result: SimulationResult) -> Diagnostics:
             trader_btc_total=sum(a.btc for a in record.accounts if a.trader_id not in dealer_ids),
             trader_cash_total=sum(a.cash for a in record.accounts if a.trader_id not in dealer_ids),
             **{f"no_order_{reason}": step_missing[reason] for reason in
-               ("insufficient_history", "no_signal", "no_cash", "no_btc", "other_constraint")},
+               ("insufficient_history", "no_signal", "no_cash", "no_btc", "other_constraint", "noise_no_order")},
         )
         # Quote snapshots at t and t+1 bracket a whole retained interval only
         # when t >= burn_in. The final closing price has no next quote snapshot.
@@ -128,7 +137,7 @@ def diagnose(result: SimulationResult) -> Diagnostics:
             previous = rows[-1]
             if previous["opening_midquote"] is not None and midquote is not None:
                 paired_mid_returns.append(log(midquote) - log(previous["opening_midquote"]))
-                paired_last_returns.append(log(record.opening_spot) - log(previous["opening_spot"]))
+                paired_last_returns.append(log(opening_last_print) - log(previous["opening_last_trade_price"]))
         rows.append(row)
         history.append(record.closing_spot)
         previous_accounts = record.accounts
@@ -149,7 +158,12 @@ def diagnose(result: SimulationResult) -> Diagnostics:
         volume_btc=sum(r["volume_btc"] for r in retained),
         mean_valid_quoted_spread=mean(spreads) if spreads else None,
         locked_or_crossed_fraction=sum(r["locked_or_crossed"] for r in retained) / len(retained),
-        last_trade_volatility=result.realized_volatility,
+        marked_price_volatility=result.realized_volatility,
+        last_trade_volatility=(_volatility(
+            [log(r.last_trade_price) - log(result.records[r.step - 1].last_trade_price
+                                           if r.step else config.initial_history[-1])
+             for r in result.analysis_records], config.step_years)
+            if config.price_mark == "flow_reference" else result.realized_volatility),
         paired_last_trade_volatility=_volatility(paired_last_returns, config.step_years),
         paired_midquote_volatility=_volatility(paired_mid_returns, config.step_years),
         paired_intervals=len(paired_last_returns),
@@ -196,7 +210,10 @@ def _plot_scenario(plt, name, config, data, path):
     rows = data.rows
     starts = [r["step"] for r in rows]
     closes = [t + 1 for t in starts]
-    axes[0].plot(closes, [r["closing_spot"] for r in rows], color="#124559", lw=1, label="Last trade (close)")
+    axes[0].plot(closes, [r["closing_spot"] for r in rows], color="#124559", lw=1, label="Spot mark (close)")
+    if config.price_mark == "flow_reference":
+        axes[0].plot(closes, [r["last_trade_price"] for r in rows], color="#555555", lw=0.6,
+                     ls=":", label="Last actual trade")
     axes[0].plot(starts, [r["opening_midquote"] for r in rows], color="#d17a22", lw=1,
                  alpha=0.85, label="Quote midpoint (open)")
     axes[0].set_ylabel("USD / BTC")
