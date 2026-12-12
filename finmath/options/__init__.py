@@ -1,4 +1,4 @@
-"""Participant 2: option pricing, Greeks, implied volatility and hedging.
+"""Option pricing, Greeks, implied volatility and hedging.
 
 This package is independent of the spot engine in finmath.market /
 finmath.simulation. Integration points (option positions, hedge callback)
@@ -30,6 +30,11 @@ from .positions import (
     portfolio_delta_btc,
     position_payoff_usd,
 )
+from .disagreement import (
+    DisagreementConfig,
+    generate_forecasts,
+    diagnose,
+)
 
 __all__ = [
     # pricing
@@ -49,4 +54,8 @@ __all__ = [
     "position_delta_btc",
     "portfolio_delta_btc",
     "position_payoff_usd",
+    # disagreement
+    "DisagreementConfig",
+    "generate_forecasts",
+    "diagnose",
 ]
