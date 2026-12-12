@@ -1,0 +1,33 @@
+{
+  "seed": 7,
+  "opening_quote_status_after_burn_in": {
+    "valid_two_sided": 568,
+    "one_sided_or_empty": 892
+  },
+  "no_trade_reasons": {
+    "no_opposite_quotes": 5,
+    "no_orders": 887
+  },
+  "no_order_reasons": {
+    "no_btc": 57491,
+    "no_signal": 39915
+  },
+  "summary": {
+    "seed": 7,
+    "participants": 120,
+    "steps": 1760,
+    "burn_in": 300,
+    "analysis_steps": 1460,
+    "no_trade_fraction": 0.6109589041095891,
+    "trailing_no_trade_steps": 892,
+    "volume_btc": 370.4525982571438,
+    "mean_valid_quoted_spread": 0.1979344557846202,
+    "locked_or_crossed_fraction": 0.0,
+    "last_trade_volatility": 0.009974316794319567,
+    "paired_last_trade_volatility": 0.015014054944992614,
+    "paired_midquote_volatility": 0.004082787879677487,
+    "paired_intervals": 567,
+    "final_spot": 122.83430201928888,
+    "final_trader_btc": 239.99999999999963
+  }
+}

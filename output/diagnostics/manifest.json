@@ -1,0 +1,4490 @@
+{
+  "purpose": "Illustrative diagnostics only; not calibrated or hypothesis tests",
+  "seed": 7,
+  "python": "3.13.0",
+  "matplotlib": "3.9.2",
+  "source_sha256": {
+    "agents.py": "4ed14c08d20e052ff752f8c4dae7461d478c49a8c6ee700dfc813c43de18f39b",
+    "market.py": "2937a8f71c372fa3bf4f21d984f0ae6cbcd10290a8c0aab1fa088eaf1e970920",
+    "simulation.py": "24e8c8d89b0c15c80e1dfe158ad60221c169171c256e04640c22ddf9d688cab0",
+    "diagnostics.py": "11f43eed92bdca74721cd813ab47919aca9e9a476ebcaaec773248948bf53c62"
+  },
+  "configs": {
+    "fundamental": {
+      "steps": 1500,
+      "burn_in": 300,
+      "step_years": 0.0027397260273972603,
+      "initial_history": [
+        100.5,
+        100.4,
+        100.3,
+        100.2,
+        100.1,
+        100.0
+      ],
+      "fee_rate": 0.001,
+      "participants": [
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f0",
+            "fundamental_value": 99.0,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f1",
+            "fundamental_value": 99.02247191011236,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f2",
+            "fundamental_value": 99.04494382022472,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f3",
+            "fundamental_value": 99.06741573033707,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f4",
+            "fundamental_value": 99.08988764044943,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f5",
+            "fundamental_value": 99.11235955056179,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f6",
+            "fundamental_value": 99.13483146067416,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f7",
+            "fundamental_value": 99.15730337078652,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f8",
+            "fundamental_value": 99.17977528089888,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f9",
+            "fundamental_value": 99.20224719101124,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f10",
+            "fundamental_value": 99.2247191011236,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f11",
+            "fundamental_value": 99.24719101123596,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f12",
+            "fundamental_value": 99.26966292134831,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f13",
+            "fundamental_value": 99.29213483146067,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f14",
+            "fundamental_value": 99.31460674157303,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f15",
+            "fundamental_value": 99.33707865168539,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f16",
+            "fundamental_value": 99.35955056179775,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f17",
+            "fundamental_value": 99.38202247191012,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f18",
+            "fundamental_value": 99.40449438202248,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f19",
+            "fundamental_value": 99.42696629213484,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f20",
+            "fundamental_value": 99.4494382022472,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f21",
+            "fundamental_value": 99.47191011235955,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f22",
+            "fundamental_value": 99.49438202247191,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f23",
+            "fundamental_value": 99.51685393258427,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f24",
+            "fundamental_value": 99.53932584269663,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f25",
+            "fundamental_value": 99.56179775280899,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f26",
+            "fundamental_value": 99.58426966292134,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f27",
+            "fundamental_value": 99.6067415730337,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f28",
+            "fundamental_value": 99.62921348314607,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f29",
+            "fundamental_value": 99.65168539325843,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f30",
+            "fundamental_value": 99.67415730337079,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f31",
+            "fundamental_value": 99.69662921348315,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f32",
+            "fundamental_value": 99.71910112359551,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f33",
+            "fundamental_value": 99.74157303370787,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f34",
+            "fundamental_value": 99.76404494382022,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f35",
+            "fundamental_value": 99.78651685393258,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f36",
+            "fundamental_value": 99.80898876404494,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f37",
+            "fundamental_value": 99.8314606741573,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f38",
+            "fundamental_value": 99.85393258426966,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f39",
+            "fundamental_value": 99.87640449438203,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f40",
+            "fundamental_value": 99.89887640449439,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f41",
+            "fundamental_value": 99.92134831460675,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f42",
+            "fundamental_value": 99.9438202247191,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f43",
+            "fundamental_value": 99.96629213483146,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f44",
+            "fundamental_value": 99.98876404494382,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f45",
+            "fundamental_value": 100.01123595505618,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f46",
+            "fundamental_value": 100.03370786516854,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f47",
+            "fundamental_value": 100.0561797752809,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f48",
+            "fundamental_value": 100.07865168539325,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f49",
+            "fundamental_value": 100.10112359550561,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f50",
+            "fundamental_value": 100.12359550561797,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f51",
+            "fundamental_value": 100.14606741573034,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f52",
+            "fundamental_value": 100.1685393258427,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f53",
+            "fundamental_value": 100.19101123595506,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f54",
+            "fundamental_value": 100.21348314606742,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f55",
+            "fundamental_value": 100.23595505617978,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f56",
+            "fundamental_value": 100.25842696629213,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f57",
+            "fundamental_value": 100.28089887640449,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f58",
+            "fundamental_value": 100.30337078651685,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f59",
+            "fundamental_value": 100.32584269662921,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f60",
+            "fundamental_value": 100.34831460674157,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f61",
+            "fundamental_value": 100.37078651685393,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f62",
+            "fundamental_value": 100.3932584269663,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f63",
+            "fundamental_value": 100.41573033707866,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f64",
+            "fundamental_value": 100.43820224719101,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f65",
+            "fundamental_value": 100.46067415730337,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f66",
+            "fundamental_value": 100.48314606741573,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f67",
+            "fundamental_value": 100.50561797752809,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f68",
+            "fundamental_value": 100.52808988764045,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f69",
+            "fundamental_value": 100.5505617977528,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f70",
+            "fundamental_value": 100.57303370786516,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f71",
+            "fundamental_value": 100.59550561797752,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f72",
+            "fundamental_value": 100.61797752808988,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f73",
+            "fundamental_value": 100.64044943820225,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f74",
+            "fundamental_value": 100.66292134831461,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f75",
+            "fundamental_value": 100.68539325842697,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f76",
+            "fundamental_value": 100.70786516853933,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f77",
+            "fundamental_value": 100.73033707865169,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f78",
+            "fundamental_value": 100.75280898876404,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f79",
+            "fundamental_value": 100.7752808988764,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f80",
+            "fundamental_value": 100.79775280898876,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f81",
+            "fundamental_value": 100.82022471910112,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f82",
+            "fundamental_value": 100.84269662921348,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f83",
+            "fundamental_value": 100.86516853932584,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f84",
+            "fundamental_value": 100.88764044943821,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f85",
+            "fundamental_value": 100.91011235955057,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f86",
+            "fundamental_value": 100.93258426966293,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f87",
+            "fundamental_value": 100.95505617977528,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f88",
+            "fundamental_value": 100.97752808988764,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f89",
+            "fundamental_value": 101.0,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d0",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d1",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d2",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d3",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d4",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d5",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d6",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d7",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d8",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d9",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d10",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d11",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d12",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d13",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d14",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d15",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d16",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d17",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d18",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d19",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d20",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d21",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d22",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d23",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d24",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d25",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d26",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d27",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d28",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d29",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        }
+      ]
+    },
+    "trend": {
+      "steps": 1500,
+      "burn_in": 300,
+      "step_years": 0.0027397260273972603,
+      "initial_history": [
+        100.5,
+        100.4,
+        100.3,
+        100.2,
+        100.1,
+        100.0
+      ],
+      "fee_rate": 0.001,
+      "participants": [
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t0",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t1",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t2",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t3",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t4",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t5",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t6",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t7",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t8",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t9",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t10",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t11",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t12",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t13",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t14",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t15",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t16",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t17",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t18",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t19",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t20",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t21",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t22",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t23",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t24",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t25",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t26",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t27",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t28",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t29",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t30",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t31",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t32",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t33",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t34",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t35",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t36",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t37",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t38",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t39",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t40",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t41",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t42",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t43",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t44",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t45",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t46",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t47",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t48",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t49",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t50",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t51",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t52",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t53",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t54",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t55",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t56",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t57",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t58",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t59",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t60",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t61",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t62",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t63",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t64",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t65",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t66",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t67",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t68",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t69",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t70",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t71",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t72",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t73",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t74",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t75",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t76",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t77",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t78",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t79",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t80",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t81",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t82",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t83",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t84",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t85",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t86",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t87",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t88",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t89",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d0",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d1",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d2",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d3",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d4",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d5",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d6",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d7",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d8",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d9",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d10",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d11",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d12",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d13",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d14",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d15",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d16",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d17",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d18",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d19",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d20",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d21",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d22",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d23",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d24",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d25",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d26",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d27",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d28",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d29",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        }
+      ]
+    },
+    "mixed": {
+      "steps": 1500,
+      "burn_in": 300,
+      "step_years": 0.0027397260273972603,
+      "initial_history": [
+        100.5,
+        100.4,
+        100.3,
+        100.2,
+        100.1,
+        100.0
+      ],
+      "fee_rate": 0.001,
+      "participants": [
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f0",
+            "fundamental_value": 99.0,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f1",
+            "fundamental_value": 99.04545454545455,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f2",
+            "fundamental_value": 99.0909090909091,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f3",
+            "fundamental_value": 99.13636363636364,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f4",
+            "fundamental_value": 99.18181818181819,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f5",
+            "fundamental_value": 99.22727272727273,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f6",
+            "fundamental_value": 99.27272727272727,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f7",
+            "fundamental_value": 99.31818181818181,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f8",
+            "fundamental_value": 99.36363636363636,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f9",
+            "fundamental_value": 99.4090909090909,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f10",
+            "fundamental_value": 99.45454545454545,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f11",
+            "fundamental_value": 99.5,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f12",
+            "fundamental_value": 99.54545454545455,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f13",
+            "fundamental_value": 99.5909090909091,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f14",
+            "fundamental_value": 99.63636363636364,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f15",
+            "fundamental_value": 99.68181818181819,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f16",
+            "fundamental_value": 99.72727272727273,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f17",
+            "fundamental_value": 99.77272727272727,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f18",
+            "fundamental_value": 99.81818181818181,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f19",
+            "fundamental_value": 99.86363636363636,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f20",
+            "fundamental_value": 99.9090909090909,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f21",
+            "fundamental_value": 99.95454545454545,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f22",
+            "fundamental_value": 100.0,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f23",
+            "fundamental_value": 100.04545454545455,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f24",
+            "fundamental_value": 100.0909090909091,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f25",
+            "fundamental_value": 100.13636363636364,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f26",
+            "fundamental_value": 100.18181818181819,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f27",
+            "fundamental_value": 100.22727272727273,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f28",
+            "fundamental_value": 100.27272727272727,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f29",
+            "fundamental_value": 100.31818181818181,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f30",
+            "fundamental_value": 100.36363636363636,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f31",
+            "fundamental_value": 100.4090909090909,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f32",
+            "fundamental_value": 100.45454545454545,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f33",
+            "fundamental_value": 100.5,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f34",
+            "fundamental_value": 100.54545454545455,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f35",
+            "fundamental_value": 100.5909090909091,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f36",
+            "fundamental_value": 100.63636363636364,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f37",
+            "fundamental_value": 100.68181818181819,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f38",
+            "fundamental_value": 100.72727272727273,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f39",
+            "fundamental_value": 100.77272727272727,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f40",
+            "fundamental_value": 100.81818181818181,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f41",
+            "fundamental_value": 100.86363636363636,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f42",
+            "fundamental_value": 100.9090909090909,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f43",
+            "fundamental_value": 100.95454545454545,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "Fundamentalist",
+          "strategy": {
+            "trader_id": "f44",
+            "fundamental_value": 101.0,
+            "aggressiveness": 0.005,
+            "max_order_btc": 0.05
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t0",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t1",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t2",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t3",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t4",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t5",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t6",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t7",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t8",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t9",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t10",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t11",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t12",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t13",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t14",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t15",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t16",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t17",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t18",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t19",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t20",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t21",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t22",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t23",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t24",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t25",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t26",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t27",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t28",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t29",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t30",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t31",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t32",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t33",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t34",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t35",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t36",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t37",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t38",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t39",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t40",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t41",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t42",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t43",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "TrendFollower",
+          "strategy": {
+            "trader_id": "t44",
+            "trade_size_btc": 0.01,
+            "lookback": 5,
+            "max_slippage": 0.01
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 1.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d0",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d1",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d2",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d3",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d4",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d5",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d6",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d7",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d8",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d9",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d10",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d11",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d12",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d13",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d14",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d15",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d16",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d17",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d18",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d19",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d20",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d21",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d22",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d23",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d24",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d25",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d26",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d27",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d28",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        },
+        {
+          "strategy_type": "SpotDealer",
+          "strategy": {
+            "trader_id": "d29",
+            "target_btc": 5.0,
+            "half_spread": 0.1,
+            "inventory_sensitivity": 0.02,
+            "level_sizes": [
+              0.1,
+              0.2
+            ],
+            "level_spacing": 0.1
+          },
+          "initial_cash": 1000.0,
+          "initial_btc": 5.0
+        }
+      ]
+    }
+  },
+  "no_trade_reasons": {
+    "fundamental": {},
+    "trend": {
+      "no_orders": 1200
+    },
+    "mixed": {}
+  },
+  "no_order_reasons": {
+    "fundamental": {
+      "no_btc": 53711
+    },
+    "trend": {
+      "no_signal": 108000
+    },
+    "mixed": {
+      "no_btc": 22242
+    }
+  }
+}

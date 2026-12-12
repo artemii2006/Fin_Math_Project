@@ -1,0 +1,1782 @@
+{
+  "purpose": "Diagnostic comparison; no calibration or hypothesis testing",
+  "real_data": {
+    "instrument": "Binance spot BTCUSDT",
+    "quote_currency": "USDT (not USD)",
+    "frequency": "1d",
+    "timezone": "UTC",
+    "date_label": "UTC candle opening date; close at end of that day",
+    "source_documentation": "https://github.com/binance/binance-public-data",
+    "start": "2022-01-01",
+    "end": "2025-12-31",
+    "downloaded_at_utc": "2026-12-12T15:59:04.154215+00:00",
+    "rows": 1461,
+    "clean_sha256": "cf8fb3eadb72c2f3e42a97d6995d51341ac5294917d8491ab9d1c26df9399505",
+    "cleaning": "Schema/OHLC checks; sorted dates; no interpolation; gaps/duplicates rejected",
+    "archives": [
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-01.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-01.zip.CHECKSUM",
+        "sha256": "a4a2e0432a8f0b42e2da71ac26599b2e6385b579ca4feba692a95cb897decdcd",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-01.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-02.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-02.zip.CHECKSUM",
+        "sha256": "faffa5eadb9ebf0b32742773777596d0dbf3f282e94a16dd05cf1eb7b53a3763",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-02.zip",
+        "rows": 28
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-03.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-03.zip.CHECKSUM",
+        "sha256": "452129b478585b18931f728f89daed9d2a19d4824b932af7a099366efd4db639",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-03.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-04.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-04.zip.CHECKSUM",
+        "sha256": "70413f67212d012ebfd600a6ebf20c03a9c8311bf764ab6d21d1bfd2d21d1b19",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-04.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-05.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-05.zip.CHECKSUM",
+        "sha256": "53eee1be2d5b461dabc67645ad706610b0465d8bbacd5f9cd99fc790c68f18f5",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-05.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-06.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-06.zip.CHECKSUM",
+        "sha256": "dd5047ce33c16231bcb01f534951a709937bbfe0c0667c61f20f188cf9b94de4",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-06.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-07.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-07.zip.CHECKSUM",
+        "sha256": "216567f1a8bc1dbeaada097f7eddff12dafde177c16b26507c762a613a57eb5f",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-07.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-08.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-08.zip.CHECKSUM",
+        "sha256": "fc8bd69e95141afb6f83c5a4450c3f6b49c4a1cb16e42d90eb960c3ffa9e766e",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-08.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-09.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-09.zip.CHECKSUM",
+        "sha256": "68a8357e23277ebd98842fd88d492b012d53dd578b5061cafb8c070c440b235e",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-09.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-10.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-10.zip.CHECKSUM",
+        "sha256": "5b086535cba596ef1b465f247a26385b4ccfd12673a76f225e2dd9e00dddadfd",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-10.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-11.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-11.zip.CHECKSUM",
+        "sha256": "142202b226078f54342c4a1d74c8c6081a98c655d7d6f6fba06314f9c101e2d9",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-11.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-12.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2022-12.zip.CHECKSUM",
+        "sha256": "aff24746afa9a3dbd355dd3462bcef80e59e96ed9aa55f79007532f9e07991bf",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2022-12.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-01.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-01.zip.CHECKSUM",
+        "sha256": "a9fd53b75add7cc42fb4779a545811606260f79810f3826215d6ebecda11bb36",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-01.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-02.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-02.zip.CHECKSUM",
+        "sha256": "13df1e3633f15be3eeba4768d0cc323ef221191002657b53936a6d0fb5e6556f",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-02.zip",
+        "rows": 28
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-03.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-03.zip.CHECKSUM",
+        "sha256": "1cb1209700ec74fa4592048de2e4ea4a38ab2bd622dfe03f1d6195c249501381",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-03.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-04.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-04.zip.CHECKSUM",
+        "sha256": "999e86be73731ebc347c6ada94abceb5e291b65e7f1b4df2ce390af1aa2a4a08",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-04.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-05.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-05.zip.CHECKSUM",
+        "sha256": "c343e4689784c29f83d25147a096dd44b6ae5c1063c909f8adda82b56414469d",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-05.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-06.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-06.zip.CHECKSUM",
+        "sha256": "634919565c55a29729543d730927ca4b547c0e52d118a38de730f37fdd7617ef",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-06.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-07.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-07.zip.CHECKSUM",
+        "sha256": "32363d37de02e6ad8d334ac332c685f8cdf5684733a9f2cfbca40e15e591396b",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-07.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-08.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-08.zip.CHECKSUM",
+        "sha256": "8c5e47bfe3f0b0273534379e8ba5c93e69c84d67e8b9a03f293d6621bead2a5f",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-08.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-09.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-09.zip.CHECKSUM",
+        "sha256": "2fe68ecad48d6927a9280d89700e991cb6481dc2767698c785f2b2d1c0b14744",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-09.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-10.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-10.zip.CHECKSUM",
+        "sha256": "358b83bf0c2a5d5390a4bc4d4ae14fa9df0f56139642ad996c0df0f7bc712400",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-10.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-11.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-11.zip.CHECKSUM",
+        "sha256": "fac9823cac7bf56a3a6038c3b79417e949b00c172939e62000451c8c25edd7c1",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-11.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-12.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2023-12.zip.CHECKSUM",
+        "sha256": "056dad65795c9264ef90ee668a4c245e8fec73ebcbb272d28f5596c389913979",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2023-12.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-01.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-01.zip.CHECKSUM",
+        "sha256": "474c1ce6fbb09e42cfc7231fee249aecc58af2fb5918570ffeba37998926b4a4",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-01.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-02.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-02.zip.CHECKSUM",
+        "sha256": "4dae0b3d6b8ea59e39e6493b7964040c52459ea7b0a50b9c2793dcbfae53800d",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-02.zip",
+        "rows": 29
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-03.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-03.zip.CHECKSUM",
+        "sha256": "f7cd4fcafe79d1fac0c830d5fe152f7b3b9100e7c97e40352188766388af0ae0",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-03.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-04.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-04.zip.CHECKSUM",
+        "sha256": "b4a8542c33e5251fb53f8a3352dd4e6f3cde4ac25f2c24935db8089aa1a2c3a0",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-04.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-05.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-05.zip.CHECKSUM",
+        "sha256": "0175f696039b9e30f06c6398d218c99e577661ac30424869c648fe9770507248",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-05.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-06.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-06.zip.CHECKSUM",
+        "sha256": "8a0f6416c2a83cfa15ba26c688d716fdafe35bb1748dd244f0550e8b2f7e38f7",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-06.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-07.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-07.zip.CHECKSUM",
+        "sha256": "9a2963ef6541b4d7630eff8df7b2eaee48ece33180af03c34b0bf92675692899",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-07.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-08.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-08.zip.CHECKSUM",
+        "sha256": "df41fe3260920b85da86855b4880f34618982e689081317d3d63b9b3bbcb1d53",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-08.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-09.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-09.zip.CHECKSUM",
+        "sha256": "89e459b2a8f4b138dc742d9358c0084fcabf719d40468e156c3149a3635f3359",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-09.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-10.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-10.zip.CHECKSUM",
+        "sha256": "d442a5f158d45d9ff7b1584b35023a4161cf915a3857f5e71a2a2e6aa68c69c5",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-10.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-11.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-11.zip.CHECKSUM",
+        "sha256": "b197219d9e8b5e933226e1cd24fe2b7bfc3a2e8a3e74e6f7dc08a48f314da8c3",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-11.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-12.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2024-12.zip.CHECKSUM",
+        "sha256": "82ec90210f492694b9d01722f97f579108ee787968b8485b53d736ea735700da",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2024-12.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-01.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-01.zip.CHECKSUM",
+        "sha256": "3a3eb1b723d944deb4dbef5ae361bbe39340a17fe987fe22e397ef03dca268d2",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-01.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-02.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-02.zip.CHECKSUM",
+        "sha256": "27cfde08c9eb8e3801fb049e3be351a3e50ab46abd8553c24023fa98ea5e919e",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-02.zip",
+        "rows": 28
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-03.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-03.zip.CHECKSUM",
+        "sha256": "5874e405f55c46f040de1a8ea9daae583dc12b5bcaef6078b21aae9c627cedcc",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-03.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-04.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-04.zip.CHECKSUM",
+        "sha256": "8068a571425857cb0f5f71f75e733d3bc1e731362a09f84f835bbea6e087aeb2",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-04.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-05.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-05.zip.CHECKSUM",
+        "sha256": "2b87aa0c63641ba1e954855bcfed96d7fc4eb21efe7936f354ff74e8e06cfcea",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-05.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-06.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-06.zip.CHECKSUM",
+        "sha256": "dc4bbe2c75f04372b909febe8e6b379b053f88423d78cdb3ad8b0be3a66d6ede",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-06.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-07.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-07.zip.CHECKSUM",
+        "sha256": "1ea64a346f6be0aaf455eb1ce107e6d38367164d97d0dd3719b9f9bb239796f4",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-07.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-08.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-08.zip.CHECKSUM",
+        "sha256": "6720b573210cfbb98765f4a0de6826033d203fda42a6c8364455144b703ceace",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-08.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-09.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-09.zip.CHECKSUM",
+        "sha256": "9934e6d98a90139039bb070a90ba409ff1832ad80116920adcf088090ce4c996",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-09.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-10.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-10.zip.CHECKSUM",
+        "sha256": "3597639a18f343c768e374157e8bd08dd046bb33693495ff4e13380abac1260e",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-10.zip",
+        "rows": 31
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-11.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-11.zip.CHECKSUM",
+        "sha256": "9eded1225f9e3f3d4f127fad46111eb403553c1125cf6d11995e69d91d037290",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-11.zip",
+        "rows": 30
+      },
+      {
+        "url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-12.zip",
+        "checksum_url": "https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1d/BTCUSDT-1d-2025-12.zip.CHECKSUM",
+        "sha256": "b12a106198f3be3ba5916195f75c1c6d34d8e5302ab77b8fd7c4b1b58b6144f4",
+        "local_file": "data/btcusdt_daily/raw/BTCUSDT-1d-2025-12.zip",
+        "rows": 31
+      }
+    ]
+  },
+  "n_prices": 1461,
+  "n_returns": 1460,
+  "return_dates": [
+    "2022-01-02",
+    "2025-12-31"
+  ],
+  "model_steps": 1760,
+  "model_burn_in": 300,
+  "step_years": 0.0027397260273972603,
+  "seeds": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+    31,
+    32,
+    33,
+    34,
+    35,
+    36
+  ],
+  "reference_seed": 7,
+  "band_definition": "Empirical percentiles across independent model runs; not confidence intervals",
+  "kurtosis_definition": "Unadjusted central fourth moment / squared central second moment; normal = 3",
+  "acf_definition": "Pearson correlation of lagged slices with separate sample means",
+  "caveats": [
+    "BTCUSDT is USDT, not USD",
+    "Model step assumed to be one calendar day, not calibrated",
+    "No parameters fitted here",
+    "Real full period inspected; not a held-out validation set",
+    "Historical BTC market includes mechanisms absent from this model"
+  ],
+  "python": "3.13.0",
+  "source_sha256": {
+    "agents.py": "4ed14c08d20e052ff752f8c4dae7461d478c49a8c6ee700dfc813c43de18f39b",
+    "market.py": "2937a8f71c372fa3bf4f21d984f0ae6cbcd10290a8c0aab1fa088eaf1e970920",
+    "simulation.py": "24e8c8d89b0c15c80e1dfe158ad60221c169171c256e04640c22ddf9d688cab0",
+    "diagnostics.py": "11f43eed92bdca74721cd813ab47919aca9e9a476ebcaaec773248948bf53c62",
+    "btc_data.py": "bcfe63b5c15a81ff65b48c764972aa0bfb70a2f034bb8d1433bfe2694afdd070",
+    "btc_comparison.py": "1d6bc9241084d81765e8c07aea234a81d7ea49e6091db3e726f9494c5bf88f70"
+  },
+  "model_config": {
+    "participants": [
+      {
+        "strategy": {
+          "trader_id": "f0",
+          "fundamental_value": 99.0,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f1",
+          "fundamental_value": 99.04545454545455,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f2",
+          "fundamental_value": 99.0909090909091,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f3",
+          "fundamental_value": 99.13636363636364,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f4",
+          "fundamental_value": 99.18181818181819,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f5",
+          "fundamental_value": 99.22727272727273,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f6",
+          "fundamental_value": 99.27272727272727,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f7",
+          "fundamental_value": 99.31818181818181,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f8",
+          "fundamental_value": 99.36363636363636,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f9",
+          "fundamental_value": 99.4090909090909,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f10",
+          "fundamental_value": 99.45454545454545,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f11",
+          "fundamental_value": 99.5,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f12",
+          "fundamental_value": 99.54545454545455,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f13",
+          "fundamental_value": 99.5909090909091,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f14",
+          "fundamental_value": 99.63636363636364,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f15",
+          "fundamental_value": 99.68181818181819,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f16",
+          "fundamental_value": 99.72727272727273,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f17",
+          "fundamental_value": 99.77272727272727,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f18",
+          "fundamental_value": 99.81818181818181,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f19",
+          "fundamental_value": 99.86363636363636,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f20",
+          "fundamental_value": 99.9090909090909,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f21",
+          "fundamental_value": 99.95454545454545,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f22",
+          "fundamental_value": 100.0,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f23",
+          "fundamental_value": 100.04545454545455,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f24",
+          "fundamental_value": 100.0909090909091,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f25",
+          "fundamental_value": 100.13636363636364,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f26",
+          "fundamental_value": 100.18181818181819,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f27",
+          "fundamental_value": 100.22727272727273,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f28",
+          "fundamental_value": 100.27272727272727,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f29",
+          "fundamental_value": 100.31818181818181,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f30",
+          "fundamental_value": 100.36363636363636,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f31",
+          "fundamental_value": 100.4090909090909,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f32",
+          "fundamental_value": 100.45454545454545,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f33",
+          "fundamental_value": 100.5,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f34",
+          "fundamental_value": 100.54545454545455,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f35",
+          "fundamental_value": 100.5909090909091,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f36",
+          "fundamental_value": 100.63636363636364,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f37",
+          "fundamental_value": 100.68181818181819,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f38",
+          "fundamental_value": 100.72727272727273,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f39",
+          "fundamental_value": 100.77272727272727,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f40",
+          "fundamental_value": 100.81818181818181,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f41",
+          "fundamental_value": 100.86363636363636,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f42",
+          "fundamental_value": 100.9090909090909,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f43",
+          "fundamental_value": 100.95454545454545,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "f44",
+          "fundamental_value": 101.0,
+          "aggressiveness": 0.005,
+          "max_order_btc": 0.05
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t0",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t1",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t2",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t3",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t4",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t5",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t6",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t7",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t8",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t9",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t10",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t11",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t12",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t13",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t14",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t15",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t16",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t17",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t18",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t19",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t20",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t21",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t22",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t23",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t24",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t25",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t26",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t27",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t28",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t29",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t30",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t31",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t32",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t33",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t34",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t35",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t36",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t37",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t38",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t39",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t40",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t41",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t42",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t43",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "t44",
+          "trade_size_btc": 0.01,
+          "lookback": 5,
+          "max_slippage": 0.01
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 1.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d0",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d1",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d2",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d3",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d4",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d5",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d6",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d7",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d8",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d9",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d10",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d11",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d12",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d13",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d14",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d15",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d16",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d17",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d18",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d19",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d20",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d21",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d22",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d23",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d24",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d25",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d26",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d27",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d28",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      },
+      {
+        "strategy": {
+          "trader_id": "d29",
+          "target_btc": 5.0,
+          "half_spread": 0.1,
+          "inventory_sensitivity": 0.02,
+          "level_sizes": [
+            0.1,
+            0.2
+          ],
+          "level_spacing": 0.1
+        },
+        "initial_cash": 1000.0,
+        "initial_btc": 5.0
+      }
+    ],
+    "steps": 1760,
+    "burn_in": 300,
+    "step_years": 0.0027397260273972603,
+    "initial_history": [
+      100.5,
+      100.4,
+      100.3,
+      100.2,
+      100.1,
+      100.0
+    ],
+    "fee_rate": 0.001
+  }
+}

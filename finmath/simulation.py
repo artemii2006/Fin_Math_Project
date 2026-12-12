@@ -1,0 +1,229 @@
+"""Reproducible spot simulation built from the project's agents and market.
+
+Conceptual source: FinMath Seminar 11, sections 1–5 (agents and dealer quotes),
+and Seminar 12, sections 3 and 6 (replications and validation).
+Unlike Seminar 11's direct demand-to-price update, prices here come from trades.
+Implementation generated with OpenAI Codex, 2026-12-12.
+"""
+
+from dataclasses import dataclass, replace
+from math import isfinite, log, sqrt
+from random import Random
+from statistics import mean, stdev
+
+from finmath.agents import Fundamentalist, SpotDealer, TrendFollower
+from finmath.market import Market, Order, Portfolio, Side, Trade
+
+
+@dataclass(frozen=True)
+class Participant:
+    """Immutable initial conditions; run() creates fresh mutable portfolios."""
+
+    strategy: Fundamentalist | TrendFollower | SpotDealer
+    initial_cash: float
+    initial_btc: float
+
+    def __post_init__(self):
+        if not isinstance(self.strategy, (Fundamentalist, TrendFollower, SpotDealer)):
+            raise ValueError("Unsupported strategy")
+        # Reuse the portfolio's finite, nonnegative balance validation.
+        Portfolio(self.initial_cash, self.initial_btc)
+
+
+@dataclass(frozen=True)
+class SimulationConfig:
+    participants: tuple[Participant, ...]
+    steps: int = 1500
+    burn_in: int = 300
+    step_years: float = 1 / 365
+    initial_history: tuple[float, ...] = (100.0,)
+    fee_rate: float = 0.0
+    dealer_anchor: str = "last_trade"
+    fundamental_anchor: str = "fixed"
+    fundamental_window: int = 20
+
+    def __post_init__(self):
+        if not isinstance(self.participants, tuple) or not self.participants:
+            raise ValueError("participants must be a nonempty tuple")
+        if not all(isinstance(p, Participant) for p in self.participants):
+            raise ValueError("Each participant must be a Participant")
+        ids = [p.strategy.trader_id for p in self.participants]
+        if len(set(ids)) != len(ids):
+            raise ValueError("Participant IDs must be unique")
+        if not any(isinstance(p.strategy, SpotDealer) for p in self.participants):
+            raise ValueError("At least one spot dealer is required")
+        if isinstance(self.steps, bool) or not isinstance(self.steps, int) or self.steps < 1:
+            raise ValueError("steps must be a positive integer")
+        if (isinstance(self.burn_in, bool) or not isinstance(self.burn_in, int)
+                or not 0 <= self.burn_in < self.steps):
+            raise ValueError("burn_in must be an integer in [0, steps)")
+        if not isfinite(self.step_years) or self.step_years <= 0:
+            raise ValueError("step_years must be finite and positive")
+        if (not isinstance(self.initial_history, tuple) or not self.initial_history
+                or not all(isfinite(p) and p > 0 for p in self.initial_history)):
+            raise ValueError("initial_history must be a nonempty tuple of positive finite prices")
+        if not isfinite(self.fee_rate) or not 0 <= self.fee_rate < 1:
+            raise ValueError("fee_rate must be in [0, 1)")
+        if self.dealer_anchor not in ("last_trade", "previous_midquote", "fixed_initial"):
+            raise ValueError("Unknown dealer_anchor")
+        if self.fundamental_anchor not in ("fixed", "moving_average"):
+            raise ValueError("Unknown fundamental_anchor")
+        if (isinstance(self.fundamental_window, bool) or not isinstance(self.fundamental_window, int)
+                or self.fundamental_window < 1):
+            raise ValueError("fundamental_window must be a positive integer")
+
+
+@dataclass(frozen=True)
+class AccountSnapshot:
+    trader_id: str
+    cash: float
+    btc: float
+    equity: float
+
+
+@dataclass(frozen=True)
+class StepRecord:
+    """Post-step state, with the quotes and execution sequence that produced it."""
+
+    step: int
+    time_years: float
+    opening_spot: float
+    closing_spot: float
+    log_return: float
+    quotes: tuple[Order, ...]
+    orders: tuple[Order, ...]
+    trades: tuple[Trade, ...]
+    accounts: tuple[AccountSnapshot, ...]
+    fees_collected: float
+    dealer_mid: float | None = None
+    fundamental_shift: float = 0.0
+    dealer_anchor_fallback: bool = False
+
+    @property
+    def volume_btc(self) -> float:
+        return sum(t.quantity for t in self.trades)
+
+
+@dataclass(frozen=True)
+class SimulationResult:
+    config: SimulationConfig
+    seed: int
+    initial_accounts: tuple[AccountSnapshot, ...]
+    records: tuple[StepRecord, ...]
+
+    @property
+    def prices(self) -> tuple[float, ...]:
+        """Initial price plus one closing price per simulated step."""
+        return (self.config.initial_history[-1],) + tuple(r.closing_spot for r in self.records)
+
+    @property
+    def analysis_records(self) -> tuple[StepRecord, ...]:
+        return self.records[self.config.burn_in:]
+
+    @property
+    def analysis_prices(self) -> tuple[float, ...]:
+        """Include the boundary price needed for the first retained return."""
+        return self.prices[self.config.burn_in:]
+
+    @property
+    def analysis_log_returns(self) -> tuple[float, ...]:
+        return tuple(r.log_return for r in self.analysis_records)
+
+    @property
+    def realized_volatility(self) -> float | None:
+        """Annualized sample volatility using only post-burn-in returns.
+
+        Returns None if fewer than two returns remain. Initial prehistory is
+        available to strategies but never enters this final statistic.
+        """
+        returns = self.analysis_log_returns
+        return stdev(returns) / sqrt(self.config.step_years) if len(returns) >= 2 else None
+
+
+def _snapshots(market: Market) -> tuple[AccountSnapshot, ...]:
+    return tuple(AccountSnapshot(trader_id, p.cash, p.btc, p.equity(market.spot))
+                 for trader_id, p in market.portfolios.items())
+
+
+def run(config: SimulationConfig, seed: int) -> SimulationResult:
+    """Run isolated state using only a local RNG for order/dealer scheduling.
+
+    All strategies decide on one pre-step history before any execution.
+    Dealer order is shuffled to randomize priority for equal quote prices;
+    incoming orders are shuffled independently. Optional deterministic anchors
+    support mechanism experiments; defaults preserve the original model.
+    No stochastic price shocks are added. Different seeds need not yield different
+    outcomes if order priority is immaterial.
+    """
+    if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
+        raise ValueError("seed must be a nonnegative integer")
+    rng = Random(seed)
+    portfolios = {p.strategy.trader_id: Portfolio(p.initial_cash, p.initial_btc)
+                  for p in config.participants}
+    history = list(config.initial_history)
+    market = Market(portfolios, initial_spot=history[-1], fee_rate=config.fee_rate)
+    initial_accounts = _snapshots(market)
+    dealers = [p.strategy for p in config.participants if isinstance(p.strategy, SpotDealer)]
+    traders = [p.strategy for p in config.participants if not isinstance(p.strategy, SpotDealer)]
+    records = []
+    previous_midquote = history[-1]
+    initial_spot = history[-1]
+
+    for step in range(config.steps):
+        # 1. Freeze public information. Current-step fills are not visible yet.
+        known_history = tuple(history)
+        opening_spot = known_history[-1]
+
+        # 2. Refresh all dealers together. Alternative reference prices are
+        # experimental controls; none of them directly sets the traded price.
+        fallback = config.dealer_anchor == "previous_midquote" and previous_midquote is None
+        dealer_mid = (initial_spot if config.dealer_anchor == "fixed_initial" else
+                      previous_midquote if config.dealer_anchor == "previous_midquote" and not fallback
+                      else opening_spot)
+        dealer_sequence = list(dealers)
+        rng.shuffle(dealer_sequence)
+        quotes = [quote for dealer in dealer_sequence
+                  for quote in dealer.make_quotes(dealer_mid, portfolios[dealer.trader_id])]
+        market.begin_step(quotes)
+        bids = [q.limit_price for q in quotes if q.side == Side.BUY]
+        asks = [q.limit_price for q in quotes if q.side == Side.SELL]
+        previous_midquote = ((max(bids) + min(asks)) / 2
+                             if bids and asks and max(bids) < min(asks) else None)
+
+        # 3. Decide before trading. make_order() does not mutate portfolios.
+        orders = []
+        fundamental_shift = (mean(known_history[-config.fundamental_window:]) - initial_spot
+                             if config.fundamental_anchor == "moving_average" else 0.0)
+        for trader in traders:
+            strategy = (replace(trader, fundamental_value=trader.fundamental_value + fundamental_shift)
+                        if isinstance(trader, Fundamentalist) and config.fundamental_anchor == "moving_average"
+                        else trader)
+            order = strategy.make_order(known_history, portfolios[trader.trader_id], config.fee_rate)
+            if order is not None:
+                orders.append(order)
+
+        # 4. Randomized execution priority; unfilled incoming quantities expire.
+        rng.shuffle(orders)
+        fills = []
+        for order in orders:
+            fills.extend(market.execute(order))
+
+        # 5. Append exactly one closing price, even when there were no trades.
+        history.append(market.spot)
+        records.append(StepRecord(
+            step=step,
+            time_years=(step + 1) * config.step_years,
+            opening_spot=opening_spot,
+            closing_spot=market.spot,
+            log_return=log(market.spot) - log(opening_spot),
+            quotes=tuple(quotes),
+            orders=tuple(orders),
+            trades=tuple(fills),
+            accounts=_snapshots(market),
+            fees_collected=market.fees_collected,
+            dealer_mid=dealer_mid,
+            fundamental_shift=fundamental_shift,
+            dealer_anchor_fallback=fallback,
+        ))
+
+    return SimulationResult(config, seed, initial_accounts, tuple(records))
