@@ -4,18 +4,19 @@ The workflow fits and validates the combined model, runs the option experiment g
 
 ## Combined-model calibration and validation
 
-Use the team's integrated demonstration for a technical check of the assessment code.
+Use one seed per stage for a technical check of the same configuration used by the option experiment.
 
 ```bash
-python3 -m finmath.assess_combined_btc_model --demo --quick
+python3 -m finmath.assess_combined_btc_model --quick
+python3 -m finmath.run_option_experiments --assessment output/combined_btc_check/assessment.json --check
 python3 -m finmath.check_disagreement_forecasts --integrated
 ```
 
-The assessment selects the news-volatility parameter using 2022–2024 and compares annualized volatility, absolute-return autocorrelation, and tail behaviour with the observed 2025 returns. It uses the mid-level disagreement setting and baseline depth, and reports last-trade returns and returns based on the closing mark. The technical assessment goes to `output/combined_btc_check/`. It uses the demonstration's original population and single-contract market.
+The assessment selects the news-volatility parameter using 2022–2024 and compares annualized volatility, absolute-return autocorrelation, and tail behaviour with the observed 2025 returns. It uses the mid-level disagreement setting and baseline depth, and reports last-trade returns and returns based on the closing mark. The technical assessment goes to `output/combined_btc_check/`. The integration check uses 15 reserved seeds, one for each factor combination, and writes to `output/option_experiment_checks/`.
 
 ## Research model interface
 
-The research model must implement the agreed agent composition, two-sided option quotes, the depth treatment `L`, and the contract schedule. The current single-contract demonstration logs IV from the ask at execution, so it cannot supply the planned measure of ATM IV. The research model's Python module is passed to the assessment and batch commands with `--model`.
+The default configuration combines 35 fundamental traders, 25 trend traders, 40 option investors, 19 spot dealers and one option market maker that delta-hedges on the spot market. The spot and option dealer roles use separate accounts. Calls and puts use the team's rolling listings, shared historical volatility and two-sided pre-execution quotes. The workflow retains `--model` for alternative configurations. [Experiment configuration](../finmath/option_experiment_model.py) · [Rolling option market](ROLLING_OPTIONS.md)
 
 - `build_config(steps, burn_in, disagreement, liquidity)` returns a daily `SimulationConfig` with active option trading and hedging. Use the same research configuration across stages and vary the factors named in the protocol.
 - `option_quote_snapshots(result)` returns one pre-execution snapshot per step, in step order, including steps with no trades. Use an empty list of active contracts when none are available. The runner reads actual fills, BTC hedge volume and expiry payments directly from the simulation records.
@@ -34,12 +35,12 @@ Store `mean_atm_iv` as a fraction of annualized volatility. For example, `0.50` 
 
 ## Run the experiment grid
 
-Use the import name of the supplied research module in place of `research_model`. Review the validation comparison and the 15 integration checks before starting the final series.
+Review the full validation comparison and the 15 integration checks before starting the final series. Use a separate output directory for the integration checks if the default directory contains a technical batch.
 
 ```bash
-python3 -m finmath.assess_combined_btc_model --model research_model
-python3 -m finmath.run_option_experiments --model research_model --assessment output/combined_btc_assessment/assessment.json --check
-python3 -m finmath.run_option_experiments --model research_model --assessment output/combined_btc_assessment/assessment.json
+python3 -m finmath.assess_combined_btc_model
+python3 -m finmath.run_option_experiments --assessment output/combined_btc_assessment/assessment.json --check --output output/option_experiment_checks_full
+python3 -m finmath.run_option_experiments --assessment output/combined_btc_assessment/assessment.json
 ```
 
 The final command uses 30 seeds per combination, for 450 runs. It writes one row per planned seed to `output/option_experiments/option_run_metrics.csv` and saves the configuration, plan, protocol, and compressed journals. A simulation failure has status `failed` and an error message. Running the same command again reuses completed journals and retries runs with no saved journal. Give each separate configuration or source version its own output directory.
