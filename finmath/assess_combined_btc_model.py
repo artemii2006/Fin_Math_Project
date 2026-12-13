@@ -1,6 +1,7 @@
 """Fit the combined model to BTC volatility and compare its returns with 2025."""
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, replace
 from datetime import date
 from hashlib import sha256
@@ -50,39 +51,63 @@ def build_combined_config(model, steps, burn_in, disagreement, liquidity):
     return config
 
 
-def calibrate(config, target, seeds):
-    candidates = []
-    runs = []
-    for level in NEWS_VOLATILITY_LEVELS:
-        candidate = replace(config, news_volatility=level)
-        volatilities = []
-        for seed in seeds:
-            result = run(candidate, seed)
-            facts = stylized_facts(last_trade_returns(result), candidate.step_years)
-            volatility = facts["annualized_volatility"]
-            volatilities.append(volatility)
-            runs.append(dict(seed=seed, news_volatility=level, annualized_volatility=volatility))
-        typical_volatility = median(volatilities)
-        candidates.append(dict(news_volatility=level, target_annualized_volatility=target,
-                               median_annualized_volatility=typical_volatility,
-                               absolute_error_pp=100 * abs(typical_volatility - target)))
-        print(f"News volatility {level:.0%} gives median BTC volatility of {typical_volatility:.2%}.", flush=True)
+def _fit_run(job):
+    config, seed = job
+    facts = stylized_facts(last_trade_returns(run(config, seed)), config.step_years)
+    return dict(seed=seed, news_volatility=config.news_volatility,
+                annualized_volatility=facts["annualized_volatility"])
+
+
+def _validation_run(job):
+    config, seed = job
+    result = run(config, seed)
+    return [dict(seed=seed, price_series=name, news_volatility=config.news_volatility,
+                 **stylized_facts(returns, config.step_years))
+            for name, returns in (("last_trade", last_trade_returns(result)),
+                                  ("closing_mark", result.analysis_log_returns))]
+
+
+def calibrate(config, target, seeds, workers=1):
+    candidates, runs = [], []
+    jobs = [(replace(config, news_volatility=level), seed)
+            for level in NEWS_VOLATILITY_LEVELS for seed in seeds]
+    pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
+    try:
+        iterator = pool.map(_fit_run, jobs) if pool else map(_fit_run, jobs)
+        for row in iterator:
+            runs.append(row)
+            if len(runs) % len(seeds) == 0:
+                group = runs[-len(seeds):]
+                typical = median(r["annualized_volatility"] for r in group)
+                candidates.append(dict(news_volatility=row["news_volatility"],
+                                       target_annualized_volatility=target,
+                                       median_annualized_volatility=typical,
+                                       absolute_error_pp=100 * abs(typical - target)))
+                print(f"News volatility {row['news_volatility']:.0%} gives median BTC volatility of {typical:.2%}.", flush=True)
+    finally:
+        if pool:
+            pool.shutdown()
     return candidates, runs
 
 
-def validate(config, observed_returns, seeds):
-    runs = []
+def validate(config, observed_returns, seeds, workers=1):
     observed = stylized_facts(observed_returns)
-    for seed in seeds:
-        result = run(config, seed)
-        for price_series, returns in (("last_trade", last_trade_returns(result)),
-                                      ("closing_mark", result.analysis_log_returns)):
-            runs.append(dict(seed=seed, price_series=price_series, news_volatility=config.news_volatility,
-                             **stylized_facts(returns, config.step_years)))
+    jobs = [(config, seed) for seed in seeds]
+    pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 else None
+    runs = []
+    try:
+        iterator = pool.map(_validation_run, jobs) if pool else map(_validation_run, jobs)
+        for index, rows in enumerate(iterator, 1):
+            runs.extend(rows)
+            if index % 10 == 0 or index == len(seeds):
+                print(f"Validated {index} of {len(seeds)} seeds.", flush=True)
+    finally:
+        if pool:
+            pool.shutdown()
     comparison = []
-    for price_series in ("last_trade", "closing_mark"):
-        simulated = [row for row in runs if row["price_series"] == price_series]
-        comparison.extend(dict(price_series=price_series, **row) for row in compare_metrics(observed, simulated))
+    for series in ("last_trade", "closing_mark"):
+        simulated = [r for r in runs if r["price_series"] == series]
+        comparison.extend(dict(price_series=series, **r) for r in compare_metrics(observed, simulated))
     return comparison, runs
 
 
@@ -93,7 +118,10 @@ def main() -> None:
     source.add_argument("--demo", action="store_true", help="Use the team's illustrative combined model.")
     parser.add_argument("--quick", action="store_true", help="Use one seed per stage for a technical check.")
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--workers", type=int, default=1)
     args = parser.parse_args()
+    if args.workers < 1:
+        parser.error("--workers must be positive")
     model = import_module(DEMO_MODULE if args.demo else args.model)
     research = not (model.__name__ == DEMO_MODULE or args.quick)
     output = args.output or Path("output/combined_btc_assessment" if research else "output/combined_btc_check")
@@ -103,10 +131,10 @@ def main() -> None:
     observed_returns = historical_returns()
     fit_config = build_combined_config(model, BURN_IN + fit_days, BURN_IN, BASE_DISAGREEMENT, BASE_LIQUIDITY)
     check_config = build_combined_config(model, BURN_IN + len(observed_returns), BURN_IN, BASE_DISAGREEMENT, BASE_LIQUIDITY)
-    candidates, fit_runs = calibrate(fit_config, historical_volatility(), fit_seeds)
+    candidates, fit_runs = calibrate(fit_config, historical_volatility(), fit_seeds, args.workers)
     best = min(candidates, key=lambda row: row["absolute_error_pp"])
     check_config = replace(check_config, news_volatility=best["news_volatility"])
-    comparison, check_runs = validate(check_config, observed_returns, validation_seeds)
+    comparison, check_runs = validate(check_config, observed_returns, validation_seeds, args.workers)
     save_metrics(candidates, output / "news_volatility_grid.csv")
     save_metrics(fit_runs, output / "calibration_runs.csv")
     save_metrics(comparison, output / "data_vs_model.csv")

@@ -8,5 +8,5 @@ build/
 output/bundle/
 
 # Compressed per-run journals are reproducible local experiment artifacts.
-output/option_experiment_checks/journals/
+output/option_experiment_checks*/journals/
 output/option_experiments/journals/

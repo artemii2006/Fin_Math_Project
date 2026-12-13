@@ -80,11 +80,12 @@ required. IV comes from the quote midpoint; executions supply volume separately.
 ```bash
 python3 -m pip install -e ".[diagnostics]"
 python3 -m finmath.check_disagreement_forecasts --integrated
-python3 -m finmath.assess_combined_btc_model --model finmath.research_model
+python3 -m finmath.assess_combined_btc_model --model finmath.research_model --workers 4
 python3 -m finmath.run_option_experiments --model finmath.research_model \
-  --assessment output/combined_btc_assessment/assessment.json --check
+  --assessment output/combined_btc_assessment/assessment.json --workers 4 --check \
+  --output output/option_experiment_checks_final
 python3 -m finmath.run_option_experiments --model finmath.research_model \
-  --assessment output/combined_btc_assessment/assessment.json
+  --assessment output/combined_btc_assessment/assessment.json --workers 4
 python3 -m finmath.analyze_option_experiments \
   output/option_experiments/option_run_metrics.csv
 ```
@@ -127,3 +128,9 @@ All 15 reserved integration runs completed without failure and met the ATM IV
 coverage threshold. Observed quote depth rises with L at every D level. The
 actual fixed-mean forecast diagnostics also pass in these runs.
 [Per-cell integration results](RESEARCH_INTEGRATION_CHECKS.md).
+
+## Completed main experiments
+
+The completed factorial experiment uses all 450 planned runs, thirty independent seeds per cell, with full 1200-step ATM IV coverage and no failed simulations. At baseline option depth, high disagreement reduces mean ATM IV by 9.350 percentage points (95% CI −10.526 to −8.175), so H1's proposed increase is not supported. Executed option volume rises by 0.05867 BTC per step (95% CI 0.05626 to 0.06109), supporting H2 after Holm correction. The H3 depth contrast is −2.099 IV percentage points per 0.25 increase in L, with a 95% CI of −2.516 to −1.681. All five IV differences are negative: this is an amplification of a negative effect on average, not confirmation of attenuation of a positive premium. These findings are conditional on prescribed historical-volatility dealer quotes, constrained shared-market hedging, and the model's excessive alternating-return dependence.
+
+[Full experiment results](OPTION_EXPERIMENT_RESULTS.md).

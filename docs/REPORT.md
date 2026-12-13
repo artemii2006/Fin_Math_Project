@@ -504,7 +504,7 @@ than a research-scale simulation.
 ## Preliminary Technical and Empirical Validation
 
 Technical checks cover execution, budget constraints, reproducibility, history
-recording, and hedging agent integration. At the time of writing, all 234
+recording, and hedging agent integration. At the time of writing, all 240
 automated tests pass. Across the saved spot-only development runs, the maximum
 absolute reconciliation error was approximately 1.46 × 10^-10 model currency
 units for cash including collected fees, and approximately 1.31 × 10^-12 BTC

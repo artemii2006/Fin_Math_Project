@@ -2,7 +2,7 @@
 
 ## Abstract
 
-We study a heterogeneous-agent BTC market linked to European option trading and constrained delta hedging. Fundamentalists, trend followers, and inventory-sensitive dealers generate research spot orders. Option investors differ in their volatility forecasts; noise traders appear only in separate development configurations. Executed option trades transfer premiums and create matched positions, and hedge orders consume the same BTC liquidity as ordinary orders. A rolling historical-volatility estimate supplies the common pricing input, and expired contracts settle in cash on the shared accounts. We combine implementation checks with Binance BTC/USDT daily data for 2022–2025. Spot calibration matches the 2022–2024 volatility target closely, while the 2025 comparison exposes substantial volatility and tail discrepancies. The statistical design examines disagreement, option volume, and quote depth using replication-level outcomes. Model accounting, empirical fit, and economic hypotheses are assessed separately.
+We study a heterogeneous-agent BTC market linked to European option trading and constrained delta hedging. Fundamentalists, trend followers, and inventory-sensitive dealers generate research spot orders. Option investors differ in their volatility forecasts; noise traders appear only in separate development configurations. Executed option trades transfer premiums and create matched positions, and hedge orders consume the same BTC liquidity as ordinary orders. A rolling historical-volatility estimate supplies the common pricing input, and expired contracts settle in cash on the shared accounts. We combine implementation checks with Binance BTC/USDT daily data for 2022–2025. Spot calibration matches the 2022–2024 volatility target closely, while the 2025 comparison exposes substantial volatility and tail discrepancies. Across 450 independent runs, high disagreement lowers ATM IV and raises option volume. The negative depth contrast amplifies a negative disagreement effect on average, rather than weakening a positive premium. Model accounting, empirical fit, and economic hypotheses are assessed separately.
 
 ## Research Question and Scope
 
@@ -599,7 +599,7 @@ Initial valuations, behavioural coefficients, quote sizes, and disagreement valu
 ## Technical Validation and Spot Development Results
 
 Technical checks cover execution, budget constraints, reproducibility, history
-recording, and hedging agent integration. At the time of writing, all 234
+recording, and hedging agent integration. At the time of writing, all 240
 automated tests pass. Across the saved spot-only development runs, the maximum
 absolute reconciliation error was approximately 1.46 × 10^-10 model currency
 units for cash including collected fees, and approximately 1.31 × 10^-12 BTC
@@ -740,13 +740,13 @@ The daily log return is `ln(P_t / P_(t−1))`. Annualized volatility is the samp
 
 ## Spot Calibration
 
-The calibration target was 54.37% annualized volatility, estimated from 1,095 daily Binance BTC/USDT returns for 2022–2024. The initial analysis varied the dealer half-spread in the legacy scenario. The closest value, 0.90 USD/BTC, produced median annualized volatility of 13.40%. At a half-spread of 1.20 USD/BTC, no trades occurred after burn-in in any of the five runs at that setting.
+The calibration target was 54.37% annualized volatility, estimated from 1,095 daily Binance BTC/USDT returns for 2022–2024. The initial analysis varied the dealer half-spread in the legacy scenario. The closest value, 0.90 model currency units/BTC, produced median annualized volatility of 13.40%. At a half-spread of 1.20 model currency units/BTC, no trades occurred after burn-in in any of the five runs at that setting.
 
 The updated spot scenario uses relative quotes, a reference price driven by executed order flow, and a smoothed trend response. It contains 35 fundamental traders, 35 trend traders, 20 noise traders, and 30 dealers. We selected one parameter, `news_volatility`, which controls the annualized scale of shocks to fundamental traders’ valuations. The other scenario settings were held fixed. Seven values from 0.00 to 0.75 were examined with five runs per value, using seeds 601–605. Each run contributed 1,095 returns after a 300-step burn-in. We chose the value that minimized the absolute gap between the median annualized volatility of last-execution prices and the historical target.
 
 | Calibration comparison | Selected setting | Median annualized volatility | Gap from target, percentage points |
 | --- | ---: | ---: | ---: |
-| Legacy spot scenario | Half-spread of 0.90 USD/BTC | 13.40% | 40.97 |
+| Legacy spot scenario | Half-spread of 0.90 model currency units/BTC | 13.40% | 40.97 |
 | Updated spot scenario | `news_volatility` of 0.75 | 53.94% | 0.43 |
 | Binance BTC/USDT target | 2022–2024 | 54.37% | — |
 
@@ -812,7 +812,7 @@ Every completed run contributes one observation, including runs with zero option
 
 ## Factorial Integration Checks
 
-All fifteen D-by-L cells completed a 1500-step integration run with reserved seeds 501–515, excluding the first 300 steps. There were no failed runs. Every cell met the 960-step ATM IV coverage threshold. Mean investor forecasts remained 50% within numerical tolerance, and actual posted option depth increased with L at each level of D. The run-level outcomes, configuration/source hashes, and archived protocol are saved in `output/option_experiment_checks/`. [Detailed integration checks](RESEARCH_INTEGRATION_CHECKS.md).
+All fifteen D-by-L cells completed a 1500-step integration run with reserved seeds 501–515, excluding the first 300 steps. There were no failed runs. Every cell met the 960-step ATM IV coverage threshold. Mean investor forecasts remained 50% within numerical tolerance, and actual posted option depth increased with L at each level of D. The run-level outcomes, configuration/source hashes, and archived protocol are saved in `output/option_experiment_checks_final/`. [Detailed integration checks](RESEARCH_INTEGRATION_CHECKS.md).
 
 These fifteen runs verify factor transmission, quote availability, and journal compatibility. One seed per cell is not evidence for the three hypotheses; their independent 30-replication design uses final seeds 1001–1450.
 
@@ -830,6 +830,72 @@ For H3, let Delta_l denote the fitted high-minus-low disagreement effect at dept
 
 The two Welch tests accommodate unequal variance; the regression uses heteroskedasticity-robust uncertainty. Independence is defined across seeded replications, while within-run serial dependence is handled by reducing each run to an outcome. Distributional diagnostics and IV coverage accompany inference. The three tests span two statistical types: two-sample mean comparisons and a regression contrast. These hypotheses are economic propositions, not rules embedded in an agent's quote formula.
 
+## Option Experiment Results
+
+The main experiment attempted all 450 planned seeds, 1001–1450: 450 runs completed and 0 failed. The fifteen cells combine three disagreement levels and five option quote-depth levels, with thirty independent seed assignments per cell. Every run has 1500 daily steps and discards the first 300; the remaining 1200 determine the outcomes. Calibration, integration-check, and final-experiment seeds are disjoint. The fixed 120-account research population and news-volatility coefficient zero are identical across cells; only D and L change.
+
+Among completed runs, ATM IV coverage ranges from 1200 to 1200 of 1200 retained intervals. The largest absolute deviation of the realized mean investor forecast from its fixed 0.50 baseline is 1.11e-16. Each observation in the tests is a run-level mean, not an individual step. Trade volume counts actual executions once, in BTC equivalent. Quotes are observed before option execution, including intervals without trades.
+
+| D | L | Completed runs | IV-eligible runs | Mean ATM IV (%) | Mean volume (BTC/step) | Mean posted depth (BTC) |
+|---|---|---:|---:|---:|---:|---:|
+| 0.0 | 0.5 | 30 | 30 | 27.500 | 0.04941 | 0.2054 |
+| 0.25 | 0.5 | 30 | 30 | 25.916 | 0.05845 | 0.2045 |
+| 0.5 | 0.5 | 30 | 30 | 23.527 | 0.07587 | 0.2014 |
+| 0.0 | 0.75 | 30 | 30 | 41.870 | 0.07053 | 0.3259 |
+| 0.25 | 0.75 | 30 | 30 | 39.381 | 0.10354 | 0.3210 |
+| 0.5 | 0.75 | 30 | 30 | 32.983 | 0.11936 | 0.3115 |
+| 0.0 | 1.0 | 30 | 30 | 51.445 | 0.09474 | 0.4465 |
+| 0.25 | 1.0 | 30 | 30 | 48.844 | 0.12643 | 0.4408 |
+| 0.5 | 1.0 | 30 | 30 | 42.095 | 0.15342 | 0.4301 |
+| 0.0 | 1.25 | 30 | 30 | 63.613 | 0.12186 | 0.5536 |
+| 0.25 | 1.25 | 30 | 30 | 57.524 | 0.14698 | 0.5558 |
+| 0.5 | 1.25 | 30 | 30 | 49.571 | 0.17915 | 0.5474 |
+| 0.0 | 1.5 | 30 | 30 | 68.630 | 0.14525 | 0.6587 |
+| 0.25 | 1.5 | 30 | 30 | 65.310 | 0.17088 | 0.6589 |
+| 0.5 | 1.5 | 30 | 30 | 56.742 | 0.19972 | 0.6598 |
+
+**Table 3. Factorial option outcomes.** IV eligibility requires at least 960 valid observations per run. Mean IV is reported as annualized percentage volatility; volume is the average executed BTC-equivalent notional per retained step. Posted depth sums available bid and ask notional across listings at the pre-execution snapshot. The final inference eligibility and failure counts follow the frozen protocol.
+
+![Option implied volatility and volume across disagreement and depth](../output/option_experiments/option_outcomes.png)
+
+**Figure 4. Mean option outcomes across the factorial grid.** Each point is the mean of the eligible independent replications in a D-by-L cell. Left: annualized ATM IV from pre-execution bid–ask midpoints. Right: actual executed option volume in BTC equivalent per retained step. Lines identify the five quote-depth multipliers. Each run has 1500 steps with 300 discarded; point estimates are not confidence bands. Source: saved final experiment journals and `cell_summary.csv`.
+
+### Primary hypothesis tests
+
+H1 compares high versus low D in ATM IV at L = 1; H2 compares option volume at the same depth. Both use one-sided Welch tests. H3 uses the categorical D-by-L regression contrast with HC3 standard errors. Its effect is the change in the high-minus-low IV difference per 0.25 increase in L. The primary family contains these three tests; Holm-adjusted p-values determine rejection at 0.05. Confidence intervals are two-sided, pointwise 95% intervals without multiplicity adjustment.
+
+| Test | Effect | Pointwise 95% CI | Statistic | Raw p | Holm p | Directional null rejected? |
+|---|---:|---|---:|---:|---:|---|
+| H1 | -9.3501 | [-10.5256, -8.1746] | -16.193 | 1.0000 | 1.0000 | No |
+| H2 | 0.0587 | [0.0563, 0.0611] | 49.667 | 3.11e-30 | 9.34e-30 | Yes |
+| H3 | -2.0985 | [-2.5160, -1.6810] | -9.879 | 3.35e-21 | 6.70e-21 | Yes |
+
+H1 effects use ATM IV percentage points, H2 uses BTC per step, and H3 uses ATM IV percentage points per 0.25 increase in L. A failure to reject a directional null is not evidence that the effect is exactly zero.
+
+H1 does not support the specified proposition that greater disagreement raises ATM IV after the primary-family Holm correction. H2 supports the specified proposition that greater disagreement increases executed option volume after the primary-family Holm correction. H3 supports the specified proposition that the high-minus-low disagreement effect decreases with greater option depth after the primary-family Holm correction. All five estimated high-minus-low IV effects are negative. Consequently, the significant negative H3 contrast indicates that the negative disagreement effect becomes more pronounced on average as depth rises. It does not confirm the original economic interpretation of weakening a positive disagreement premium. The five-point response is not strictly monotonic. The signed estimates and intervals describe the direction and magnitude within this simulation; they do not establish corresponding effects in observed BTC option markets.
+
+### Sensitivity and robustness
+
+| L | High-minus-low ATM IV effect (pp) | Pointwise 95% CI | Adjusted p | Holm family |
+|---|---:|---|---:|---|
+| 0.5 | -3.9731 | [-4.5432, -3.4031] | 1.0000 | additional depth levels |
+| 0.75 | -8.8868 | [-9.7760, -7.9976] | 1.0000 | additional depth levels |
+| 1.0 | -9.3501 | [-10.5256, -8.1746] | 1.0000 | primary |
+| 1.25 | -14.0418 | [-15.5370, -12.5467] | 1.0000 | additional depth levels |
+| 1.5 | -11.8882 | [-13.7395, -10.0369] | 1.0000 | additional depth levels |
+
+The L = 1 comparison belongs to the primary three-test family. The other four depths have their own secondary Holm family. The intermediate D = 0.25 cells enter the regression and outcome plots. The interaction slope must be read with the signed high-minus-low effect at all five depths: a negative slope alone does not establish that a positive effect is being weakened if that effect is negative throughout.
+
+![Sensitivity of the disagreement effect to quote depth](../output/option_experiments/liquidity_sensitivity.png)
+
+**Figure 5. Quote-depth sensitivity.** Points show mean ATM IV at D = 0.50 minus mean ATM IV at D = 0.00, in annualized percentage points, at each of five depth levels. Vertical lines are pointwise 95% Welch confidence intervals across independent run-level observations. The horizontal line marks zero. The primary and secondary p-value corrections are stated separately in the sensitivity table. Source: `liquidity_sensitivity.csv`; seeds 1001–1450 with 1500 steps and 300 discarded per replication.
+
+The studentized permutation robustness p-value for H1 is 1.0000. The studentized permutation robustness p-value for H2 is 0.0001. The run-resampling 95% bootstrap interval for the H3 contrast is [-2.4964, -1.6946]. These robustness calculations use 9999 resamples and the fixed protocol seeds; their intervals and p-values are supplementary to the primary family.
+
+The economic mechanism remains heterogeneous investor values, executed positions, constrained BTC hedging, and subsequent historical-volatility feedback. D is absent from the dealer's quote formula. The midpoint is centered on the historical-volatility Black–Scholes value; disagreement affects later IV through BTC hedge flow and subsequent realized-volatility feedback, rather than a within-step option auction. L changes quoted size before funding constraints. Model-generated effects are conditional on this mechanism, a single option dealer, long-only BTC, and the absence of collateral/liquidation. The strong alternating-return pattern identified in combined-model validation remains an empirical limitation even when hypothesis estimates are precise.
+
+Reproduction: `python3 -m finmath.analyze_option_experiments output/option_experiments/option_run_metrics.csv`, then `python3 scripts/build_option_results_section.py` to generate the report section and the shared-legend figure. Run configuration, source version, calibration assessment, and the frozen protocol are stored in `experiment_manifest.json`; raw compressed journals are retained locally and excluded from Git. Tables and plots are generated from the saved final metrics, without replacing missing IV with zero or using integration-check seeds as hypothesis replications.
+
 ## Discussion and Limitations
 
 The shared engine connects funded option purchases, executed ledger positions, BTC hedging, and cash settlement within one chronology. Accounting checks establish conservation and correct position updates; they do not establish economic realism. Dealer execution and heuristic demand simplify actual exchange trading. BTC short selling and borrowing are prohibited, so the journal's residual delta measures an exposure that a theoretical unconstrained hedge could eliminate but the simulated account cannot necessarily offset.
@@ -844,7 +910,7 @@ Option cash flows are funded and explicit, but collateral, liquidation, default 
 
 ## Conclusion
 
-The model provides an integrated mechanism through which heterogeneous option valuations create funded positions and hedging demand in a shared BTC market. Controlled examples verify partial execution, ledger-based hedging, fee conservation, and one-time settlement. Separate combined-model calibration gives 55.14% volatility against the 54.37% 2022–2024 target. The 2025 comparison gives comparable tail weight but exposes pronounced alternating returns and excessive volatility persistence. The experimental specification isolates forecast dispersion and option depth and defines three replication-level tests. The accounting evidence, spot validation results, and economic hypotheses address distinct aspects of the model and are interpreted accordingly.
+The model provides an integrated mechanism through which heterogeneous option valuations create funded positions and hedging demand in a shared BTC market. Controlled examples verify partial execution, ledger-based hedging, fee conservation, and one-time settlement. Separate combined-model calibration gives 55.14% volatility against the 54.37% 2022–2024 target. The 2025 comparison gives comparable tail weight but exposes pronounced alternating returns and excessive volatility persistence. The completed factorial experiment uses all 450 planned runs, thirty independent seeds per cell, with full 1200-step ATM IV coverage and no failed simulations. At baseline option depth, high disagreement reduces mean ATM IV by 9.350 percentage points (95% CI −10.526 to −8.175), so H1's proposed increase is not supported. Executed option volume rises by 0.05867 BTC per step (95% CI 0.05626 to 0.06109), supporting H2 after Holm correction. The H3 depth contrast is −2.099 IV percentage points per 0.25 increase in L, with a 95% CI of −2.516 to −1.681. All five IV differences are negative: this is an amplification of a negative effect on average, not confirmation of attenuation of a positive premium. These findings are conditional on prescribed historical-volatility dealer quotes, constrained shared-market hedging, and the model's excessive alternating-return dependence. The accounting evidence, spot validation results, and economic hypotheses address distinct aspects of the model and are interpreted accordingly.
 
 ## References
 

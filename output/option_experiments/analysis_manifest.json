@@ -1,0 +1,22 @@
+{
+  "completed": 450,
+  "failed": 0,
+  "environment": {
+    "python": "3.13.0",
+    "numpy": "2.1.3",
+    "scipy": "1.16.3",
+    "matplotlib": "3.9.2"
+  },
+  "sources_sha256": {
+    "output/option_experiments/option_run_metrics.csv": "b4037d173ee7da5d8fc6ca1cb74b87376d6223ebf28199f73581f98ba509bc24",
+    "output/option_experiments/experiment_manifest.json": "0de2c4859d8e16c49697d4c1f4f0a94b5c2485499875c323792e66231483bcc4",
+    "output/option_experiments/cell_summary.csv": "25308bedd32d33d5a667d7f35a904bae5b221813600729a780a7fb0db438bfe4",
+    "output/option_experiments/hypothesis_tests.csv": "74bf123f439f105854a4a5cbfd69064e01fad2775b78b314f65493132ca587a7",
+    "output/option_experiments/liquidity_sensitivity.csv": "d36996e1ad5e6c0b239817093e4da1a51b49ee9359cfa48f705b6ec17c82a177",
+    "output/option_experiments/option_outcomes.png": "bf3ae228e61057f036658d6e3207a96242a737eabb8564dfe763bc66339f7cef",
+    "output/option_experiments/liquidity_sensitivity.png": "c3fd3bdd0dfc06c3455ce015f9be7adfbc5cae315e76f8bf61f1e4a3150558ab",
+    "finmath/analyze_option_experiments.py": "40867f9a33042b70d03b76462aec32d7d4f399a3ce05d68244067de072184ea9",
+    "finmath/option_experiment_statistics.py": "07cf34f1dd34c8724b0554bcd5001cfb4c3ad038765ffbbd3ff0c9a7d996aa56",
+    "scripts/build_option_results_section.py": "927533c4b60bfcebe3f5316eb8eae8769ff2317033d550f0a9f7f89354f947bf"
+  }
+}

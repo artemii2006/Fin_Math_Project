@@ -20,6 +20,8 @@ The shared research adapter completed all fifteen combinations of three D and fi
 | 0.25 | 1.5 | 514 | 1200 | 0.668250 | 0.163917 |
 | 0.5 | 1.5 | 515 | 1200 | 0.672750 | 0.185858 |
 
-Posted depth increases monotonically with L within each disagreement level in these checks. All three D values and all five depth values are transmitted to actual quoting and execution. This is a feasibility check with one seed per cell, not a thirty-replication hypothesis analysis. The final seeds 1001–1450 remain reserved for the main experiments.
+Posted depth increases monotonically with L within each disagreement level in these checks. All three D values and all five depth values are transmitted to actual quoting and execution. This is a feasibility check with one seed per cell, not a thirty-replication hypothesis analysis. The separate main experiment uses seeds 1001–1450 and is reported in [the final results](OPTION_EXPERIMENT_RESULTS.md).
 
-Source: `output/option_experiment_checks/option_run_metrics.csv`; configuration and protocol hashes are in the adjacent experiment manifest. Compressed execution journals are saved locally under its `journals/` directory.
+Source: `output/option_experiment_checks_final/option_run_metrics.csv`; configuration and protocol hashes are in the adjacent experiment manifest. Compressed execution journals are saved locally under its `journals/` directory.
+
+The final-version checks reproduce the original run-level values; the newer manifest also records the full calibration assessment and the parallel runner source version.

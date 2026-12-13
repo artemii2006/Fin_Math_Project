@@ -1,99 +1,78 @@
 # Project Status
 
-The shared BTC engine, option calculations, and actual delta-hedge execution
-are implemented. Economic adequacy for BTC and the project's hypotheses about
-disagreement and option prices have not yet been established.
+The shared BTC engine, funded option trading, actual-position hedging, rolling
+quotes, settlement, combined-model calibration, and the 450-run experiment are
+implemented and executed. The research model has 120 accounts and the fixed
+forecast-mean specification in [RESEARCH_MODEL.md](RESEARCH_MODEL.md).
 
-## Implemented components
+## Completed components
 
-| Component | Location | Status |
+| Component | Location | Evidence |
 |---|---|---|
-| BTC portfolios, orders, trades, fees | `finmath/market.py` | Implemented |
-| Four spot strategy types | `finmath/agents.py` | Implemented |
-| Clock, history, burn-in, reproducible runs | `finmath/simulation.py` | Implemented |
-| Optional flow-based spot dynamics | `finmath/presets.py` | Uncalibrated candidate |
-| Pricing, IV, Greeks, option positions | `finmath/options/` | Implemented |
-| Option-book hedging through the shared market | `finmath/options/integration.py` | Implemented |
-| Actual/partial fill journal | `finmath/hedging.py` | Implemented |
-| Stepwise historical volatility and option input | `finmath/volatility.py`, shared loop and option adapter | Implemented; window/startup/floor uncalibrated |
-| Real BTCUSDT data and provenance | `finmath/btc_data.py`, `data/` | Available |
-| Composition, cycle, and empirical diagnostics | Diagnostic modules and `output/` | Exploratory results |
-| Option trades, premiums, ledger, settlement | `finmath/options/trading.py`, `market.py`, shared loop | Implemented; no collateral/liquidation model |
-| Final calibration and independent validation | Combined model | Pending |
-| Preregistered hypotheses, tests, effects, CIs | Research protocol | Pending |
+| BTC portfolios, finite quotes, trades, and fees | `finmath/market.py` | Accounting and execution tests |
+| Spot strategies, shared clock, history, and burn-in | `agents.py`, `simulation.py` | Reproducible seeded runs |
+| Dynamic historical sigma | `finmath/volatility.py` | Lagged inputs, bootstrap, floor, and window checks |
+| Pricing, IV, Greeks, matched option positions | `finmath/options/` | Pricing and ledger tests |
+| Two-sided renewable option quotes | `finmath/options/rolling.py` | Pre-execution snapshots, 25–35 day maturities, D/L controls |
+| Ledger hedges and cash settlement | Shared engine and option integration | Actual/partial fills, one-time atomic payments |
+| Research adapter and fixed mean forecasts | `finmath/research_model.py` | 35 fundamentalists, 25 trend traders, 40 investors, 20 makers |
+| Real BTC/USDT data | `data/btcusdt_daily/` | Archive checksums, daily-series validation, provenance |
+| Combined calibration and validation | `output/combined_btc_assessment/` | 35 fitting runs and 30 new validation seeds |
+| Final-version integration checks | `output/option_experiment_checks_final/` | All 15 cells completed with full ATM IV coverage |
+| Main experiments | `output/option_experiments/` | All 450 seeds completed; 30 per cell; 1200 retained observations per run |
+| Hypothesis tests and sensitivity | Same output directory | Two Welch tests, HC3 interaction contrast, 95% CIs, Holm correction, five L levels |
+| Statistical robustness and numerical checks | Analysis modules and tests | Permutation/bootstrap checks and independent estimator verification |
+| Report, figures, and literature | [Combined report](COMBINED_REPORT.md) | Numerical results, captions, limitations, and references |
 
-## Quick start
+There are 240 passing automated tests. Parallel runs reproduce seeded
+sequential outcomes. The batch saves its table after each completed run and
+can resume from saved journals.
+
+## Findings and scope
+
+Combined calibration selects news-shock scale zero, giving median annualized
+volatility 55.14% against 54.37% in 2022–2024. The 2025-window validation gives
+48.54% versus 41.67% volatility and Pearson kurtosis 5.748 versus 5.289.
+Heavy tails are reproduced qualitatively. Return ACF is −0.741 versus −0.077,
+showing excessive alternating dependence; absolute-return persistence is also
+too strong. This empirical limitation remains after the technical checks.
+
+At baseline depth, high disagreement reduces ATM IV by 9.350 percentage points,
+contrary to H1, and raises volume by 0.05867 BTC per step, supporting H2 after
+Holm adjustment. The H3 contrast is significantly negative, but all five IV
+differences are negative. It therefore does not establish attenuation of a
+positive disagreement premium. [Full results](OPTION_EXPERIMENT_RESULTS.md).
+
+## Reproduction
 
 ```bash
 python3 -m pip install -e ".[diagnostics]"
-python3 -m unittest discover -s tests -v
-python3 -m finmath.demo_integrated
+python3 -m unittest discover -s tests -q
+python3 -m finmath.assess_combined_btc_model --workers 4
+python3 -m finmath.run_option_experiments --workers 4 \
+  --assessment output/combined_btc_assessment/assessment.json
+python3 -m finmath.analyze_option_experiments \
+  output/option_experiments/option_run_metrics.csv
+python3 scripts/build_option_results_section.py
 ```
 
-Simulation and option calculations use the standard library. The diagnostics
-extra supplies NumPy and Matplotlib for the full test suite and plots.
+Saved manifests identify the exact code, configuration, calibration assessment,
+protocol, and seeds. Changed source requires a new assessment before generating
+new experiments. Reanalysis of saved data is separate from changing trading
+rules. Use a fresh output directory for a different source/configuration.
+The diagnostics dependency group includes NumPy, SciPy, and Matplotlib.
 
-## Public interfaces
+## Model boundaries
 
-| Interface | Purpose |
-|---|---|
-| `Portfolio(cash, btc)` | Mutable cash/BTC account |
-| `Order(trader_id, side, quantity, limit_price)` | Incoming or quoted BTC order |
-| `Market.begin_step(quotes)` | Refresh all dealer quotes |
-| `Market.execute(order)` | Update accounts and return actual trades |
-| `Market.remaining_quotes()` | Immutable view of remaining posted depth |
-| `Participant(strategy, initial_cash, initial_btc)` | Market agent configuration |
-| `run(config, seed)` | Isolated simulation with immutable results |
-| `HedgeSpec` | Serializable external hedger and funded account |
-| `hedge_journal_rows(records)` | CSV-ready actual execution records |
+BTC borrowing and short selling are excluded; residual hedge exposure is
+recorded. Option shorts have no collateral, liquidation, or default recovery
+model. Unfunded settlement fails explicitly. Quotes follow a dealer rule rather
+than an option auction; disagreement affects later IV through BTC hedging and
+historical-volatility feedback. Spot equity excludes option mark-to-model value.
+Calibration concerns BTC spot returns, without claiming a fit to observed BTC
+option prices. The research configuration lists calls; the general rolling
+service also supports puts.
 
-## Integration constraints
-
-- Orders execute through one shared market; no fresh liquidity is introduced
-  between ordinary and hedge execution.
-- Available cash and BTC constrain fills. Borrowing and short BTC are excluded.
-- Incoming unfilled quantities expire. Quotes never execute against one another.
-- Dealer inventory affects the next quote refresh, not an intrastep re-quote.
-- Taker fees are recorded separately. No interest or collateral accrual is implicit.
-- Spot equity is `cash + btc * spot`; option valuation is a separate observation.
-- Factories create fresh hedging agents per run; arbitrary new ordinary strategy
-  types require extending the spot scheduling adapter.
-- Invalid configurations or callback failures must be investigated, not silently
-  dropped from the sample.
-
-## Diagnostic findings
-
-The legacy mixed configuration has annualised volatility near 1.88%, compared
-with 51.48% for the empirical BTCUSDT series, and lag-1 return ACF around 0.42
-versus -0.024. A candidate with public news and smoothed trends raises median
-volatility to 39.28% and reduces lag-1 ACF to 0.017. Heavy tails are not reproduced.
-These are exploratory comparisons, not calibrated or causal results.
-
-Potential failure mechanisms include last-trade feedback, regular cycles,
-finite-inventory depletion, inactive markets, and seed sensitivity.
-Historical results retain manifests with the exact source hashes used for each
-run; changed source requires new research runs.
-
-## Remaining work
-
-The proposed integration decisions are recorded in
-[OPTION_MARKET_CONTRACT.md](OPTION_MARKET_CONTRACT.md): separate option orders,
-an engine-owned position ledger, final-mark cash settlement, and constrained
-hedging without BTC borrowing. Ledger and settlement are implemented; off-grid
-expiries settle at the first closing endpoint reaching expiry. The collateral
-and liquidation model remains outside the current implementation.
-
-1. Calibrate and validate the option market; specify collateral and liquidation if required.
-2. Define disagreement and option-market observables, including comparable ATM and maturity.
-3. Freeze a shared baseline with the required population proportions and parameter units.
-4. Identify real instruments, sources, periods, and the origin of every parameter.
-5. Calibrate selected parameters and demonstrate at least one reproduced real stylized fact.
-6. Fix three hypotheses and a statistical protocol before final experiments.
-7. Use at least 30 independent runs per tested configuration and discard burn-in
-   before every final metric. Report at least three tests of two different types,
-   effect sizes, confidence intervals, and multiplicity correction.
-8. Check sensitivity at five or more values of a selected parameter.
-
-See [options](OPTIONS_GUIDE.md), [calibration](CALIBRATION_GUIDE.md), and
-[literature](LITERATURE.md). Build a verified archive with
-`python3 scripts/build_bundle.py`; the archive is local and is not automatically published.
+Improving return dependence, calibrating to real option quotes, and adding
+collateral/liquidation are possible extensions. They are outside the completed
+experiment specification.

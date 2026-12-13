@@ -1,7 +1,8 @@
 {
   "model": "finmath.research_model",
-  "model_version": "17536539ede8ae751a432ecf0eae2b31967cca769b16c2c53def95551b44bb67",
+  "model_version": "cefb351e62bce576f85113b1d750da3a7b2fef9b48f71274fe8b304760074bdd",
   "research": true,
+  "quick": false,
   "news_volatility": 0.0,
   "fit_seeds": [
     301,

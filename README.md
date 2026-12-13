@@ -3,8 +3,8 @@
 An agent-based BTC spot market with reproducible simulation, finite dealer
 liquidity, portfolio accounting, option valuation, and shared-market delta hedging.
 Option trading, premium transfers, ledger-based hedging, and funded cash
-settlement are integrated. Collateral/liquidation modelling and final calibration
-remain development tasks.
+settlement are integrated. Combined-model calibration and the 450-run factorial experiment are complete.
+Collateral and liquidation remain outside the model.
 
 Run the complete chain with `python3 -m finmath.demo_option_market`. It uses
 135 funded accounts and exports option trades, generic/ATM IV observations,
@@ -26,6 +26,12 @@ The experiment adapter is `finmath.research_model`: 120 accounts with the
 protocol population, a fixed 50% mean investor forecast, and the quote schema
 required by calibration and batch analysis. See [research configuration](docs/RESEARCH_MODEL.md)
 and [experiment commands](docs/OPTION_EXPERIMENT_WORKFLOW.md).
+
+The completed 450-run factorial experiment and three primary tests are saved
+in [option experiment results](docs/OPTION_EXPERIMENT_RESULTS.md). All runs
+completed with full retained ATM IV coverage. Higher disagreement lowers IV
+and raises volume in this model; the depth contrast requires the signed-effect
+interpretation documented in the report.
 
 ## Installation and tests
 

@@ -36,7 +36,7 @@
   "sources_sha256": {
     "output/combined_btc_assessment/validation_runs.csv": "5177c3995e74b369916b64514cf33db783207a4ffbbb7205c2bd76038d3b5d50",
     "output/combined_btc_assessment/data_vs_model.csv": "9caced21e711b1bf882571500b075ed6ce960ceee568d9ced4c2cb7f9a049f62",
-    "output/combined_btc_assessment/assessment.json": "7ee13de753dbf3fe485e829e75a3f2aca1f18c3eb0d1f7bff2b55be1ec19b13b",
+    "output/combined_btc_assessment/assessment.json": "eb02d2d2123d14f65b29fe37fb7ec171e55d247a79a5d25b1fcf875168af5cb9",
     "scripts/build_combined_assessment_figure.py": "a0391ddbddfc46870631521e084bda799e872753cc41a0e258bef71b9fc56e51"
   }
 }

@@ -2,25 +2,25 @@
 
 ## Purpose and Scope
 
-This section documents the empirical BTC data, the preliminary calibration and validation of the spot model, and the design of the option experiments. The spot calibration brought simulated volatility within 0.43 percentage points of the 2022–2024 target. The fitted scenario substantially overstated volatility in the 2025 comparison. The protocol therefore calls for a separate calibration and validation of the combined model.
+This section documents the empirical BTC data, the preliminary calibration and validation of the spot model, and the design of the option experiments. The spot calibration brought simulated volatility within 0.43 percentage points of the 2022–2024 target. The fitted scenario substantially overstated volatility in the 2025 comparison. Separate combined-model calibration, thirty-seed validation, and all 450 option experiment runs are reported below.
 
 ## Empirical Data and Return Characteristics
 
 The empirical sample uses Binance spot BTC/USDT daily candles from 1 January 2022 through 31 December 2025. It contains 1,461 closing prices and 1,460 close-to-close log returns. The data were assembled from 48 monthly archives. Their checksums were verified, and the daily series was checked for missing dates and duplicates. Hotta et al. (2025) also use daily BTC/USDT closing prices from Binance and document heavy tails and weak linear dependence in returns over a different period.
 
-Observed prices are quoted in USDT per BTC. The simulation uses USD. We use the published USDT prices as an approximation for the return comparison. The observations represent one spot pair on one venue.
+Observed prices are quoted in USDT per BTC. The simulation uses a normalized model currency. We compare dimensionless log returns rather than assume that its price level is a real BTC dollar price. The observations represent one spot pair on one venue.
 
 The daily log return is `ln(P_t / P_(t−1))`. Annualized volatility is the sample standard deviation of daily returns multiplied by `sqrt(365)`. In the full sample, annualized volatility was 51.48% and Pearson kurtosis was 7.33. Lag-one autocorrelation was −0.024 for returns and 0.167 for absolute returns. Tang et al. (2025) examine volatility clustering through the autocorrelation of absolute intraday Bitcoin returns. We use absolute-return autocorrelation as a validation metric and reserve annualized volatility for calibration.
 
 ## Preliminary Calibration of the Spot Model
 
-The calibration target was 54.37% annualized volatility, estimated from 1,095 daily Binance BTC/USDT returns for 2022–2024. The initial analysis varied the dealer half-spread in the legacy scenario. The closest value, 0.90 USD/BTC, produced median annualized volatility of 13.40%. At a half-spread of 1.20 USD/BTC, no trades occurred after burn-in in any of the five runs at that setting.
+The calibration target was 54.37% annualized volatility, estimated from 1,095 daily Binance BTC/USDT returns for 2022–2024. The initial analysis varied the dealer half-spread in the legacy scenario. The closest value, 0.90 model currency units/BTC, produced median annualized volatility of 13.40%. At a half-spread of 1.20 model currency units/BTC, no trades occurred after burn-in in any of the five runs at that setting.
 
 The updated spot scenario uses relative quotes, a reference price driven by executed order flow, and a smoothed trend response. It contains 35 fundamental traders, 35 trend traders, 20 noise traders, and 30 dealers. We selected one parameter, `news_volatility`, which controls the annualized scale of shocks to fundamental traders’ valuations. The other scenario settings were held fixed. Seven values from 0.00 to 0.75 were examined with five runs per value, using seeds 601–605. Each run contributed 1,095 returns after a 300-step burn-in. We chose the value that minimized the absolute gap between the median annualized volatility of last-execution prices and the historical target.
 
 | Calibration comparison | Selected setting | Median annualized volatility | Gap from target, percentage points |
 | --- | ---: | ---: | ---: |
-| Legacy spot scenario | Half-spread of 0.90 USD/BTC | 13.40% | 40.97 |
+| Legacy spot scenario | Half-spread of 0.90 model currency units/BTC | 13.40% | 40.97 |
 | Updated spot scenario | `news_volatility` of 0.75 | 53.94% | 0.43 |
 | Binance BTC/USDT target | 2022–2024 | 54.37% | — |
 
@@ -59,7 +59,7 @@ The implemented research adapter is `finmath.research_model`, used consistently 
 
 The shared simulation executes option trades after ordinary BTC trading. Executed option trades transfer premiums and update both counterparties’ positions. The market maker computes its BTC hedge from those positions and trades against the remaining BTC depth. At expiry, the engine uses the interval’s final BTC mark to settle expired positions in cash. It checks the funding of all payments before applying them. The journal records option trades, actual BTC hedge fills, and expiry payments.
 
-The integrated valuation mode divides each investor’s forecast factor by the cross-sectional mean. The factors therefore have mean one, while the disagreement parameter changes their dispersion. The research baseline multiplies them by a fixed 0.50; the original demonstration instead follows historical sigma. Investors compare their own Black–Scholes valuations with the dealer’s ask. The demonstration uses a single contract and records implied volatility from the ask at execution. The research protocol defines its ATM measure from two-sided quotes on near-30-day contracts so it can also include steps with valid quotes and no trades.
+The integrated valuation mode divides each investor’s forecast factor by the cross-sectional mean. The factors therefore have mean one, while the disagreement parameter changes their dispersion. The research baseline multiplies them by a fixed 0.50; the original demonstration instead follows historical sigma. Research investors compare their own Black–Scholes valuations with the dealer’s two-sided quotes and can buy at ask or sell at bid. The demonstration uses a single contract and records implied volatility from the ask at execution. The research protocol defines its ATM measure from two-sided quotes on near-30-day contracts so it can also include steps with valid quotes and no trades.
 
 ## Calibration and Validation Protocol for the Combined Model
 
@@ -77,13 +77,19 @@ The first outcome is mean annualized at-the-money implied volatility (ATM IV). A
 
 Buraschi and Jiltsov (2006) study how heterogeneous beliefs affect option prices and volume. We examine whether differences in volatility forecasts produce related effects in the BTC simulation and whether quote depth changes the response of ATM IV.
 
-| Planned hypothesis | Test |
+| Hypothesis | Test |
 | --- | --- |
 | Greater forecast disagreement raises ATM IV | Compare high and low disagreement at baseline depth using a one-sided Welch test. |
 | Greater forecast disagreement raises executed option volume | Compare high and low disagreement at baseline depth using a one-sided Welch test. |
 | Greater option quote depth weakens the positive effect of disagreement on ATM IV | Test a planned contrast of the high-minus-low disagreement effects across the five depth levels using a regression with a categorical interaction and HC3 standard errors. |
 
 The analysis plan specifies effect sizes, pointwise 95% confidence intervals, and raw and Holm-adjusted p-values for the three primary tests. The sensitivity analysis compares the ATM IV effect across the five quote-depth levels. The run-level table pairs each seed and factor combination with mean ATM IV, executed option volume, and ATM IV coverage. Coverage is tracked by configuration because differences in quote availability affect which steps contribute to the IV comparison.
+
+## Completed Option Experiments
+
+The completed factorial experiment uses all 450 planned runs, thirty independent seeds per cell, with full 1200-step ATM IV coverage and no failed simulations. At baseline option depth, high disagreement reduces mean ATM IV by 9.350 percentage points (95% CI −10.526 to −8.175), so H1's proposed increase is not supported. Executed option volume rises by 0.05867 BTC per step (95% CI 0.05626 to 0.06109), supporting H2 after Holm correction. The H3 depth contrast is −2.099 IV percentage points per 0.25 increase in L, with a 95% CI of −2.516 to −1.681. All five IV differences are negative: this is an amplification of a negative effect on average, not confirmation of attenuation of a positive premium. These findings are conditional on prescribed historical-volatility dealer quotes, constrained shared-market hedging, and the model's excessive alternating-return dependence.
+
+[Full results, confidence intervals, Holm-adjusted tests, and figures](OPTION_EXPERIMENT_RESULTS.md).
 
 ## Reproduction and Supporting Material
 

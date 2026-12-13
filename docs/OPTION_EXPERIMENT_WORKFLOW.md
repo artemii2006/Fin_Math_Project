@@ -37,9 +37,9 @@ Store `mean_atm_iv` as a fraction of annualized volatility. For example, `0.50` 
 Use the same `finmath.research_model` adapter at every stage. Review the validation comparison and the 15 integration checks before starting the final series.
 
 ```bash
-python3 -m finmath.assess_combined_btc_model --model finmath.research_model
-python3 -m finmath.run_option_experiments --model finmath.research_model --assessment output/combined_btc_assessment/assessment.json --check
-python3 -m finmath.run_option_experiments --model finmath.research_model --assessment output/combined_btc_assessment/assessment.json
+python3 -m finmath.assess_combined_btc_model --model finmath.research_model --workers 4
+python3 -m finmath.run_option_experiments --model finmath.research_model --assessment output/combined_btc_assessment/assessment.json --workers 4 --check --output output/option_experiment_checks_final
+python3 -m finmath.run_option_experiments --model finmath.research_model --assessment output/combined_btc_assessment/assessment.json --workers 4
 ```
 
 The final command uses 30 seeds per combination, for 450 runs. It writes one row per planned seed to `output/option_experiments/option_run_metrics.csv` and saves the configuration, plan, protocol, and compressed journals. A simulation failure has status `failed` and an error message. Running the same command again reuses completed journals and retries runs with no saved journal. Give each separate configuration or source version its own output directory.
@@ -75,3 +75,22 @@ consistently to keep assessment model identifiers equal. A quick research
 assessment can feed `--check`; the 450-run command requires the full assessment.
 The original calls-and-puts, historical-mean adapter is superseded by the
 fixed-mean calls-only protocol.
+
+## Parallel execution and checkpoints
+
+Use `--workers 4` to execute four independent seeded runs simultaneously.
+Parallelism changes scheduling, not model parameters or the seed-to-output
+mapping. The parent saves the metrics table atomically after every completed
+run, in planned seed order. Completed journals can be reused after interruption.
+The final-version integration checks use `output/option_experiment_checks_final/`
+to preserve the earlier checked source version in the original directory.
+
+## Saved main experiment results
+
+All 450 main runs are saved in `output/option_experiments/option_run_metrics.csv`,
+with their manifest, frozen protocol, statistical tables, and plots. There were
+no failures and every run supplied 1200 valid ATM IV observations. The analysis
+supports higher volume, while the proposed positive IV effect is not supported.
+The negative depth contrast does not establish attenuation of a positive effect
+because the high-minus-low IV differences are negative at all five depths.
+[Results and interpretation](OPTION_EXPERIMENT_RESULTS.md).
