@@ -23,6 +23,7 @@ VALIDATION_SEEDS = range(401, 431)
 BASE_DISAGREEMENT = 0.25
 BASE_LIQUIDITY = 1.0
 DEMO_MODULE = "finmath.demo_option_market"
+EXPERIMENT_MODULE = "finmath.option_experiment_model"
 
 
 def source_version(model):
@@ -88,13 +89,13 @@ def validate(config, observed_returns, seeds):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    source = parser.add_mutually_exclusive_group(required=True)
+    source = parser.add_mutually_exclusive_group()
     source.add_argument("--model", help="Python module that supplies the research configuration.")
     source.add_argument("--demo", action="store_true", help="Use the team's illustrative combined model.")
     parser.add_argument("--quick", action="store_true", help="Use one seed per stage for a technical check.")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    model = import_module(DEMO_MODULE if args.demo else args.model)
+    model = import_module(DEMO_MODULE if args.demo else args.model or EXPERIMENT_MODULE)
     research = not (model.__name__ == DEMO_MODULE or args.quick)
     output = args.output or Path("output/combined_btc_assessment" if research else "output/combined_btc_check")
     fit_seeds = FIT_SEEDS[:1] if args.quick else FIT_SEEDS
@@ -111,7 +112,7 @@ def main() -> None:
     save_metrics(fit_runs, output / "calibration_runs.csv")
     save_metrics(comparison, output / "data_vs_model.csv")
     save_metrics(check_runs, output / "validation_runs.csv")
-    assessment = dict(model=model.__name__, model_version=source_version(model), research=research,
+    assessment = dict(model=model.__name__, model_version=source_version(model), research=research, quick=args.quick,
                       news_volatility=check_config.news_volatility, fit_seeds=list(fit_seeds),
                       validation_seeds=list(validation_seeds), disagreement=BASE_DISAGREEMENT,
                       liquidity=BASE_LIQUIDITY, calibration_target=best["target_annualized_volatility"])
