@@ -22,6 +22,11 @@ dispersion and `L` scales both sides' posted depth, subject to funding.
 See [rolling option quotes](docs/ROLLING_OPTIONS.md) for the interface,
 contract renewal, journal schema, and constraints.
 
+The experiment adapter is `finmath.research_model`: 120 accounts with the
+protocol population, a fixed 50% mean investor forecast, and the quote schema
+required by calibration and batch analysis. See [research configuration](docs/RESEARCH_MODEL.md)
+and [experiment commands](docs/OPTION_EXPERIMENT_WORKFLOW.md).
+
 ## Installation and tests
 
 Python 3.11 or newer is required. Simulation and option calculations use the

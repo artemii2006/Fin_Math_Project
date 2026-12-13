@@ -1,0 +1,42 @@
+{
+  "figure": "docs/figures/combined_btc_assessment.png",
+  "price_series": "last_trade",
+  "validation_seeds": [
+    401,
+    402,
+    403,
+    404,
+    405,
+    406,
+    407,
+    408,
+    409,
+    410,
+    411,
+    412,
+    413,
+    414,
+    415,
+    416,
+    417,
+    418,
+    419,
+    420,
+    421,
+    422,
+    423,
+    424,
+    425,
+    426,
+    427,
+    428,
+    429,
+    430
+  ],
+  "sources_sha256": {
+    "output/combined_btc_assessment/validation_runs.csv": "5177c3995e74b369916b64514cf33db783207a4ffbbb7205c2bd76038d3b5d50",
+    "output/combined_btc_assessment/data_vs_model.csv": "9caced21e711b1bf882571500b075ed6ce960ceee568d9ced4c2cb7f9a049f62",
+    "output/combined_btc_assessment/assessment.json": "7ee13de753dbf3fe485e829e75a3f2aca1f18c3eb0d1f7bff2b55be1ec19b13b",
+    "scripts/build_combined_assessment_figure.py": "a0391ddbddfc46870631521e084bda799e872753cc41a0e258bef71b9fc56e51"
+  }
+}

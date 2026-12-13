@@ -94,7 +94,7 @@ def report_integration_checks(rows):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model", required=True, help="Python module with the research configuration and quote snapshots.")
+    parser.add_argument("--model", default="finmath.research_model", help="Python module with the research configuration and quote snapshots.")
     parser.add_argument("--assessment", type=Path, required=True, help="Combined-model assessment.json.")
     parser.add_argument("--check", action="store_true", help="Run one reserved seed in each of the 15 combinations.")
     parser.add_argument("--output", type=Path)

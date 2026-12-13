@@ -103,6 +103,7 @@ class OptionStepResult:
     atm_ivs: tuple[dict, ...] = ()
     option_ivs: tuple[dict, ...] = ()
     rejections: tuple[dict, ...] = ()
+    forecast_statistics: tuple[dict, ...] = ()
 
 
 @dataclass(frozen=True)

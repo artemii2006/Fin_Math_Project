@@ -1,6 +1,7 @@
 """Two-sided option quotes, rolling issuance, and valuation-driven execution."""
 from math import exp, isfinite
 import random
+from statistics import mean, pstdev
 
 from .market import SimpleOptionMarket, OptionStepResult, OptionQuote
 from .positions import OptionContract
@@ -26,6 +27,9 @@ class RollingOptionMarket(SimpleOptionMarket):
         super().__init__(params, book)
         if self.demand_mode != "valuation":
             raise ValueError("Rolling options require valuation demand")
+        self.forecast_volatility_source = params.get("forecast_volatility_source", "market")
+        if self.forecast_volatility_source not in ("market", "fixed"):
+            raise ValueError("Unknown investor forecast volatility source")
         self.L = float(params.get("L", 1.0))
         self.quote_quantity = float(params.get("quote_quantity", 0.1))
         self.tenor_days = float(params.get("tenor_days", 30.0))
@@ -110,6 +114,11 @@ class RollingOptionMarket(SimpleOptionMarket):
         if self.prepared_step != (ctx.step, ctx.time_years, ctx.spot):
             raise ValueError("Prepare and record quotes before option execution")
         sigma = self._sigma(ctx)
+        baseline = self.base_vol if self.forecast_volatility_source == "fixed" else sigma
+        forecasts = tuple(baseline * factor for factor in self.forecast_factors)
+        statistics = dict(maker_id=self.mm_id, investors=len(forecasts),
+                          source=self.forecast_volatility_source, baseline=baseline,
+                          mean=mean(forecasts), std=pstdev(forecasts), min=min(forecasts))
         contracts = {c.id: c for c in self.listed}
         depth = {q.contract_id: [q.bid_quantity, q.ask_quantity] for q in self.quotes}
         trades, observations = [], []
@@ -122,7 +131,7 @@ class RollingOptionMarket(SimpleOptionMarket):
             remaining = depth[c.id]
             for investor, factor in order:
                 value = black_scholes_price(ctx.spot, c.strike, quote.remaining_years,
-                                           self.rate, sigma * factor, c.option_type, self.carry)
+                                           self.rate, baseline * factor, c.option_type, self.carry)
                 if value > quote.ask and remaining[1] > 0:
                     buyer, seller, price, side = investor, self.mm_id, quote.ask, 1
                 elif value < quote.bid and remaining[0] > 0:
@@ -150,7 +159,8 @@ class RollingOptionMarket(SimpleOptionMarket):
                                          strike=c.strike, remaining_years=quote.remaining_years,
                                          moneyness=c.strike / ctx.spot, is_atm=quote.is_atm))
         return OptionStepResult(trades=tuple(trades), option_ivs=tuple(observations),
-                                atm_ivs=tuple(o for o in observations if o['is_atm']))
+                                atm_ivs=tuple(o for o in observations if o['is_atm']),
+                                forecast_statistics=(statistics,))
 
 
 def make_rolling_option_market(parameters, book):

@@ -154,6 +154,7 @@ class StepRecord:
     option_fees_collected: float = 0.0
     option_rejections: tuple[dict, ...] = ()
     option_quotes: tuple[OptionQuote, ...] = ()
+    option_forecasts: tuple[dict, ...] = ()
 
     @property
     def volume_btc(self) -> float:
@@ -284,6 +285,7 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
         step_option_rejections = []
         option_books = []
         step_option_quotes = []
+        step_option_forecasts = []
         option_contexts = []
         if option_market_instances:
             for spec_i, market_obj, book, info in option_market_instances:
@@ -335,6 +337,7 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
                     step_option_atm_ivs.append({"step": step, **iv_obs})
                 step_option_ivs.extend(dict(step=step, **o) for o in step_result.option_ivs)
                 step_option_rejections.extend(dict(step=step, **o) for o in step_result.rejections)
+                step_option_forecasts.extend(dict(step=step, **s) for s in step_result.forecast_statistics)
                 option_books.append((market_obj, book))
 
         pending_hedges = []
@@ -447,6 +450,7 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             option_fees_collected=sum(book.fees_collected for _, book in option_books),
             option_rejections=tuple(step_option_rejections),
             option_quotes=tuple(step_option_quotes),
+            option_forecasts=tuple(step_option_forecasts),
         ))
 
     return SimulationResult(config, seed, initial_accounts, tuple(records), tuple(h[2] for h in hedgers),

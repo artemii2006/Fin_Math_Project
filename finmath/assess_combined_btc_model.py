@@ -1,7 +1,7 @@
 """Fit the combined model to BTC volatility and compare its returns with 2025."""
 
 import argparse
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import date
 from hashlib import sha256
 from importlib import import_module
@@ -88,8 +88,8 @@ def validate(config, observed_returns, seeds):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--model", help="Python module that supplies the research configuration.")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--model", default="finmath.research_model", help="Python module that supplies the research configuration.")
     source.add_argument("--demo", action="store_true", help="Use the team's illustrative combined model.")
     parser.add_argument("--quick", action="store_true", help="Use one seed per stage for a technical check.")
     parser.add_argument("--output", type=Path)
@@ -114,7 +114,9 @@ def main() -> None:
     assessment = dict(model=model.__name__, model_version=source_version(model), research=research,
                       news_volatility=check_config.news_volatility, fit_seeds=list(fit_seeds),
                       validation_seeds=list(validation_seeds), disagreement=BASE_DISAGREEMENT,
-                      liquidity=BASE_LIQUIDITY, calibration_target=best["target_annualized_volatility"])
+                      liquidity=BASE_LIQUIDITY, calibration_target=best["target_annualized_volatility"],
+                      calibration_config=asdict(replace(fit_config, news_volatility=best["news_volatility"])),
+                      validation_config=asdict(check_config))
     (output / "assessment.json").write_text(json.dumps(assessment, indent=2) + "\n", encoding="utf-8")
     print(f"Saved the calibration and validation tables to {output}.")
 

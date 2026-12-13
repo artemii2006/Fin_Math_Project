@@ -1,6 +1,6 @@
 # BTC Option Experiment Protocol
 
-The shared simulation executes option trades, transfers premiums, hedges actual option positions on the BTC market, and settles expired positions in cash. The research configuration requires two-sided option quotes at the specified depth levels and a contract schedule that supports the 30-day ATM measure. Freeze the configuration, code version, and integration parameters before the final runs. [Option-market implementation](OPTION_MARKET_CONTRACT.md) · [Experiment workflow](OPTION_EXPERIMENT_WORKFLOW.md)
+The shared simulation executes option trades, transfers premiums, hedges actual option positions on the BTC market, and settles expired positions in cash. The research configuration in `finmath.research_model` supplies two-sided option quotes at the specified depth levels and renewable contracts for the 30-day ATM measure. Freeze the configuration, code version, and integration parameters before the final runs. [Option-market implementation](OPTION_MARKET_CONTRACT.md) · [Experiment workflow](OPTION_EXPERIMENT_WORKFLOW.md) · [Research configuration](RESEARCH_MODEL.md)
 
 ## Research question and design
 
@@ -8,14 +8,14 @@ We examine how disagreement about volatility forecasts affects implied volatilit
 
 | Item | Design |
 | --- | --- |
-| Agents | 120 agents — 35 fundamental BTC traders, 25 trend BTC traders, 40 option investors, and 20 market makers |
+| Agents | 120 agents — 35 fundamental BTC traders, 25 trend BTC traders, 40 option investors, and 20 market makers (19 BTC dealers plus one hedging option dealer) |
 | Run length | 1,500 steps, including 300 burn-in steps. All final metrics use the next 1,200 steps, carrying forward market and portfolio state |
 | Time scale | Daily steps and a 365-day year. Freeze the expiry schedule and contract replacement rule in the configuration |
 | Factors | Three disagreement levels `D` × five quote depth levels `L` |
 | Replications | 30 distinct seeds in each of 15 combinations, for 450 runs |
 | Unit of analysis | One run, represented by one row of metrics |
 
-**Factor levels to confirm during integration.** `D = 0.00 / 0.25 / 0.50` represents low, medium, and high disagreement on the current generator's log scale. `L = 0.50 / 0.75 / 1.00 / 1.25 / 1.50` multiplies the baseline size of each option market maker's bid and ask before capital and risk limits are applied. `L = 1.00` is the reference level for the first two primary comparisons. Freeze the baseline size and limits in the configuration. Only `D` and `L` vary across combinations. Spot depth, fees, and pricing rules use a common configuration. Record the actual posted option depth to verify that capital and risk limits preserve differences between levels of `L`. [Forecast generator](../finmath/options/disagreement.py)
+**Factor levels.** `D = 0.00 / 0.25 / 0.50` represents low, medium, and high disagreement on the current generator's log scale. `L = 0.50 / 0.75 / 1.00 / 1.25 / 1.50` multiplies the baseline size of each option market maker's bid and ask before capital and risk limits are applied. `L = 1.00` is the reference level for the first two primary comparisons. Freeze the baseline size and limits in the configuration. Only `D` and `L` vary across combinations. Spot depth, fees, and pricing rules use a common configuration. Record the actual posted option depth to verify that capital and risk limits preserve differences between levels of `L`. [Forecast generator](../finmath/options/disagreement.py)
 
 For the shared run, freeze the BTC price definition (`price_mark`), dealer reference rule (`dealer_anchor`), news process, and absolute or relative quote convention. With `flow_reference`, retain both the last execution price and the model closing mark when comparing with Binance closes. The diagnostic `liquidity_config` includes noise traders and is used to study spot dynamics. The table above specifies the research population. [Spot dynamics](SPOT_DYNAMICS.md) · [Diagnostic configuration](../finmath/presets.py)
 
@@ -23,7 +23,7 @@ Assign one fixed seed to each run. Index `L` in ascending order with `j = 0…4`
 
 ## Factor checks
 
-All 40 option investors share the same baseline annualized forecast, `base_vol`. Fix this value in the final configuration and use it in all combinations. At every step, the mean of the 40 individual forecasts must match the baseline within an absolute tolerance of `1e-10` in annualized volatility units expressed as fractions. At `D = 0`, all forecasts coincide. In a check using the same random deviations across disagreement levels, verify that the forecast standard deviation rises with `D`. Save the mean, standard deviation, and minimum forecast for each run.
+All 40 option investors share the same baseline annualized forecast, `base_vol`. The research configuration fixes `base_vol = 0.50` in every combination. Investor forecasts remain fixed within a run; dealer quotes and hedge Greeks separately use changing historical volatility. At every step, the mean of the 40 individual forecasts must match the baseline within an absolute tolerance of `1e-10` in annualized volatility units expressed as fractions. At `D = 0`, all forecasts coincide. In a check using the same random deviations across disagreement levels, verify that the forecast standard deviation rises with `D`. Save the mean, standard deviation, and minimum forecast for each run.
 
 The standalone forecast generator targets the theoretical mean. The integrated demonstration normalizes its realized forecast factors to have a cross-sectional mean of one. Use `python3 -m finmath.check_disagreement_forecasts --integrated` to check the normalized forecasts. For the research configuration, verify that `D` changes individual valuations and orders while the spread, price markup, and IV rules are held fixed. [Forecast generator](../finmath/options/disagreement.py) · [Diagnostic script](../finmath/check_disagreement_forecasts.py)
 
@@ -66,6 +66,6 @@ Log infrastructure failures and repeat the run with the same seed after addressi
 ## Requirements before running the 450 simulations
 
 1. Check the full sequence in `run(config, seed)`, from option execution and position updates to actual BTC hedge fills, expiry, and payment. Confirm that option quotes and fills appear in the journal. BTC hedge execution for a supplied option book already has a separate check.
-2. Freeze the baseline volatility forecast, nominal option quote size at `L = 1`, expiry and strike grids, quoting rules, risk limits, and output fields. Use technical runs to check forecast mean preservation across `D`, actual posted option depth across `L`, and ATM IV coverage in all 15 combinations. Keep the final seeds reserved.
-3. Complete final calibration and check at least one empirical return characteristic outside the fitting objective. In the updated spot scenario, volatility on the calibration period was 53.94% against a target of 54.37%. On the 2025 validation period, it was 70.96% in the model and 41.67% in the data. The combined model requires a separate check. [Updated spot assessment](BTC_UPDATED_SPOT_RESULTS.md)
+2. The shared research adapter fixes the 50% investor mean forecast, 0.1-contract quote size per side at `L = 1`, 0.01-contract investor requests, 30-day issuance, and the 95%/100%/105% strike grid. It logs fixed-mean forecast diagnostics alongside the pre-execution quotes. Use technical runs to check forecast mean preservation across `D`, actual posted option depth across `L`, and ATM IV coverage in all 15 combinations. Keep the final seeds reserved.
+3. Complete final calibration and check at least one empirical return characteristic outside the fitting objective. In the updated spot scenario, volatility on the calibration period was 53.94% against a target of 54.37%. On the 2025 validation period, it was 70.96% in the model and 41.67% in the data. The separate combined-model calibration and 30-seed validation are saved in `output/combined_btc_assessment/`; their results belong to the 120-account research configuration. [Combined assessment](RESEARCH_MODEL.md). [Updated spot assessment](BTC_UPDATED_SPOT_RESULTS.md)
 4. Save the code version, final configuration, protocol, and seeds before the first final run. Prepare a single table of all 450 runs, a table of the three primary tests, plots of ATM IV and volume by `D`, and a plot of the five `Δ(L)` estimates with intervals.

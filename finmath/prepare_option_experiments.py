@@ -14,6 +14,7 @@ MIN_IV_STEPS = 960
 REPLICATIONS = 30
 OUTPUT = Path("output/option_experiment_plan")
 RESULT_FIELDS = (
+    "forecast_mean", "forecast_std", "forecast_min", "forecast_mean_max_abs_error",
     "model_version", "status", "error", "mean_atm_iv", "atm_iv_valid_steps",
     "mean_option_volume_btc", "mean_option_quote_depth_btc", "option_no_trade_steps",
     "atm_iv_missing_contract_steps", "atm_iv_invalid_quote_steps", "atm_iv_inversion_failure_steps",

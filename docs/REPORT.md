@@ -2,6 +2,8 @@
 
 ## Purpose of the Model
 
+The shared research adapter is `finmath.research_model`. It uses 35 fundamentalists, 25 trend followers, 40 option investors, 19 BTC dealers, and one hedging option dealer (120 accounts). Investor forecasts have a fixed 50% mean; option quotes and hedge Greeks use dynamic historical sigma. Renewable two-sided quotes are recorded before executions, and the adapter supplies the calibration and experiment runner. [Research specification](RESEARCH_MODEL.md) · [Combined report](COMBINED_REPORT.md). The development and demonstration configurations below retain their explicitly different populations.
+
 The spot module represents the market for the underlying asset, where traders
 and dealers interact through orders and trades. It provides price histories,
 portfolio states, and an execution mechanism for an external hedging agent.
@@ -15,9 +17,7 @@ option-book demonstration; these use different populations and run lengths.
 
 Agents make decisions using information available at the time of the decision.
 No spot agent is assigned a rule that changes implied volatility when
-disagreement increases. Whether such a relationship emerges in the integrated
-model must be tested separately after incorporating option expectations,
-trading, and IV calculations.
+disagreement increases. The factorial research protocol tests whether such a relationship emerges through executed option trading and shared-market hedging.
 
 ## Literature Review and Modelling Rationale
 
@@ -285,9 +285,7 @@ and BTC-per-contract multipliers scale each position's value and Greeks.
 In the default `volatility_source="market"` mode, this step's lagged historical
 sigma is used for each position's Black–Scholes inputs. The supplied contract
 and quantity remain unchanged. An explicit `"fixed"` control mode retains
-each position's input `current_iv` instead. Neither mode infers an IV from
-option-market trades; market mode currently applies the same historical sigma
-to all positions rather than introducing heterogeneous volatility forecasts.
+each position's input `current_iv` instead. These hedge-input modes do not invert executed premiums. The option market records transaction IV and pre-execution quotes separately. Research investors use heterogeneous fixed-mean forecasts while the maker values and hedges using historical sigma.
 
 The hedge plan is calculated from the actual BTC balance:
 
@@ -353,6 +351,7 @@ FOR j = 0, ..., steps - 1:
                        remaining quotes, ordinary trades, current time,
                        and decision_volatility from completed prior intervals
 
+    PREPARE and freeze every component's option quotes before any option fill
     EXECUTE option-market trades and book premiums and positions on shared accounts
     COLLECT all hedge decisions using public_snapshot, each own account,
         and its immutable executed option positions
@@ -405,7 +404,8 @@ CANCEL any unfilled incoming remainder and RETURN actual trades
 **Algorithm 3. Option-book hedge decision (`OptionBookHedger.on_step`).**
 
 ```text
-INPUT: shared pre-hedge snapshot and fixed supplied option positions
+INPUT: shared pre-hedge snapshot and own executed ledger positions,
+       or explicitly supplied positions when no option ledger is connected
 FOR each position:
     sigma <- snapshot historical sigma in market mode, otherwise supplied current_iv
     maturity <- max(absolute_expiry - current_time, 0)
@@ -504,7 +504,7 @@ than a research-scale simulation.
 ## Preliminary Technical and Empirical Validation
 
 Technical checks cover execution, budget constraints, reproducibility, history
-recording, and hedging agent integration. At the time of writing, all 220
+recording, and hedging agent integration. At the time of writing, all 234
 automated tests pass. Across the saved spot-only development runs, the maximum
 absolute reconciliation error was approximately 1.46 × 10^-10 model currency
 units for cash including collected fees, and approximately 1.31 × 10^-12 BTC
@@ -636,8 +636,7 @@ accounts represent 11.11% of that population. This is separate from the
 
 The valuation-demand mode connects disagreement to investor forecasts and
 option purchase decisions. Forecast factors have cross-sectional mean one;
-the maker does not directly raise IV when D increases. The model still needs
-calibration, explicit statistical hypotheses, and independent replicated tests.
+the maker does not directly raise IV when D increases. The research adapter connects the combined calibration and the three-hypothesis protocol to independent replicated runs; the numerical spot-only tables and the single technical example below are distinct from factorial option outcomes.
 The quote rule is simplified, only one contract is used in the demonstration,
 and missing transaction-based IV must not be substituted with zero.
 

@@ -78,6 +78,7 @@ def main():
     settlements = [s for r in result.records for s in r.option_settlements]
     ivs = [o for r in result.records for o in r.option_ivs]
     quotes = [asdict(q) for r in result.records for q in r.option_quotes]
+    forecasts = [s for r in result.records for s in r.option_forecasts]
     args.output.mkdir(parents=True, exist_ok=True)
     for name, rows in (("hedge_journal.csv", hedge_journal_rows(result.records)),
                        ("run_metrics.csv", metrics)):
@@ -86,7 +87,8 @@ def main():
             writer.writeheader()
             writer.writerows(rows)
     for name, entries in (("option_trades.json", trades), ("option_settlements.json", settlements),
-                          ("option_ivs.json", ivs), ("option_quotes.json", quotes)):
+                          ("option_ivs.json", ivs), ("option_quotes.json", quotes),
+                          ("option_forecasts.json", forecasts)):
         (args.output / name).write_text(json.dumps(entries, indent=2), encoding="utf-8")
     root = Path(__file__).resolve().parents[1]
     sources = [p for p in (root / "finmath").rglob("*.py")]

@@ -99,6 +99,14 @@ payments, hedge execution reports, and per-step cash/BTC reconciliation.
 The default output directory for `--rolling` is `output/rolling_options`;
 the original demonstration writes to `output/option_market`.
 
+## Research configuration
+
+`finmath.research_model` connects this engine to combined calibration and the
+450-run experiment workflow. It uses 120 accounts, forty investors, nineteen
+BTC dealers and one hedging option dealer, and a fixed 50% mean investor
+forecast. The 135-account demonstration described here is preserved as a
+separate control. See [research adapter](RESEARCH_MODEL.md).
+
 ## Checks and interpretation
 
 Checks cover depth scaling, both execution directions, partial option fills,

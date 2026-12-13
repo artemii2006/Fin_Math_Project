@@ -50,6 +50,7 @@ def collect_option_run_metrics(steps):
     missing = Counter()
     volumes = []
     quote_depths = []
+    forecasts = []
     for step in steps[BURN_IN:]:
         volatility, reason = atm_iv_at_step(step)
         if reason is None:
@@ -64,10 +65,15 @@ def collect_option_run_metrics(steps):
         depth = step["option_quote_depth_btc"]
         if not isfinite(depth) or depth < 0:
             raise ValueError(f"Invalid option quote depth at step {step['step']}.")
+        forecasts.extend(step.get("forecast_statistics", ()))
         volumes.append(sum(fill["quantity"] * fill["multiplier_btc"] for fill in fills))
         quote_depths.append(depth)
 
     return {
+        "forecast_mean": mean(s["mean"] for s in forecasts) if forecasts else None,
+        "forecast_std": mean(s["std"] for s in forecasts) if forecasts else None,
+        "forecast_min": min(s["min"] for s in forecasts) if forecasts else None,
+        "forecast_mean_max_abs_error": max(abs(s["mean"]-s["baseline"]) for s in forecasts) if forecasts else None,
         "mean_atm_iv": mean(iv_values) if iv_values else None,
         "atm_iv_valid_steps": len(iv_values),
         "mean_option_volume_btc": sum(volumes) / ANALYSIS_STEPS,

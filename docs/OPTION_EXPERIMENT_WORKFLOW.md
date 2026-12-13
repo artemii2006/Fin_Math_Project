@@ -15,14 +15,14 @@ The assessment selects the news-volatility parameter using 2022–2024 and compa
 
 ## Research model interface
 
-The research model must implement the agreed agent composition, two-sided option quotes, the depth treatment `L`, and the contract schedule. The current single-contract demonstration logs IV from the ask at execution, so it cannot supply the planned measure of ATM IV. The research model's Python module is passed to the assessment and batch commands with `--model`.
+The implemented research adapter is `finmath.research_model`. It uses 35 fundamental traders, 25 trend traders, 40 option investors, nineteen BTC dealers, and one hedging option dealer: 120 accounts in total. The twenty market makers are the two dealer groups combined. It supplies two-sided renewable option quotes, L-scaled depth, a fixed 50% mean investor forecast, and the actual pre-execution snapshots. Dealer quotes and hedge Greeks use dynamic historical sigma. The single-contract demonstration remains a separate technical control. [Research configuration](RESEARCH_MODEL.md)
 
 - `build_config(steps, burn_in, disagreement, liquidity)` returns a daily `SimulationConfig` with active option trading and hedging. Use the same research configuration across stages and vary the factors named in the protocol.
 - `option_quote_snapshots(result)` returns one pre-execution snapshot per step, in step order, including steps with no trades. Use an empty list of active contracts when none are available. The runner reads actual fills, BTC hedge volume and expiry payments directly from the simulation records.
 
 ## Source of the metrics
 
-The collector uses the final 1,200 steps. The quote snapshots provide the fields below. [Run-level metrics code](../finmath/collect_option_run_metrics.py)
+The collector excludes 300 burn-in steps and uses the remaining 1,200 steps. Forecast mean, standard deviation, minimum, and maximum mean-preservation error are recorded in the run-level table. The quote snapshots provide the fields below. [Run-level metrics code](../finmath/collect_option_run_metrics.py)
 
 | Field | Required input |
 | --- | --- |
@@ -34,12 +34,12 @@ Store `mean_atm_iv` as a fraction of annualized volatility. For example, `0.50` 
 
 ## Run the experiment grid
 
-Use the import name of the supplied research module in place of `research_model`. Review the validation comparison and the 15 integration checks before starting the final series.
+Use the same `finmath.research_model` adapter at every stage. Review the validation comparison and the 15 integration checks before starting the final series.
 
 ```bash
-python3 -m finmath.assess_combined_btc_model --model research_model
-python3 -m finmath.run_option_experiments --model research_model --assessment output/combined_btc_assessment/assessment.json --check
-python3 -m finmath.run_option_experiments --model research_model --assessment output/combined_btc_assessment/assessment.json
+python3 -m finmath.assess_combined_btc_model --model finmath.research_model
+python3 -m finmath.run_option_experiments --model finmath.research_model --assessment output/combined_btc_assessment/assessment.json --check
+python3 -m finmath.run_option_experiments --model finmath.research_model --assessment output/combined_btc_assessment/assessment.json
 ```
 
 The final command uses 30 seeds per combination, for 450 runs. It writes one row per planned seed to `output/option_experiments/option_run_metrics.csv` and saves the configuration, plan, protocol, and compressed journals. A simulation failure has status `failed` and an error message. Running the same command again reuses completed journals and retries runs with no saved journal. Give each separate configuration or source version its own output directory.
@@ -60,3 +60,11 @@ The command writes five files to `output/option_experiments/`.
 - `option_outcomes.png` plots ATM IV and option volume by `D`. `liquidity_sensitivity.png` plots the disagreement effect at each level of `L`.
 
 The primary ATM IV analysis includes runs with at least 960 valid observations out of 1,200. Where too few runs meet this threshold, the result is reported as descriptive. The option-volume analysis includes every completed run. `effect_with_any_iv` shows sensitivity to including all runs with at least one valid ATM IV observation. The H3 contrast uses the means from the 15 combinations. Its robustness interval comes from resampling entire runs within each combination. [Analysis code](../finmath/analyze_option_experiments.py) · [Statistical tests](../finmath/option_experiment_statistics.py)
+
+## Saved checks for the shared research adapter
+
+The full combined assessment is saved in `output/combined_btc_assessment/` and
+all fifteen reserved integration checks are in `output/option_experiment_checks/`.
+The assessment hash must match the current Python sources before final runs.
+[Combined validation](COMBINED_BTC_RESULTS.md) · [Integration results](RESEARCH_INTEGRATION_CHECKS.md).
+The 450 final seeds are separate from these checks.
