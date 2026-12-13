@@ -52,6 +52,7 @@ All runnable workflows are inside the `finmath` package:
 | `finmath.demo_hedge` | Shared BTC execution with illustrative fixed option delta |
 | `finmath.demo_options` | Standalone pricing, Greeks, IV, positions, and hedge planning |
 | `finmath.demo_integrated` | Option-book repricing and actual shared-market hedging |
+| `finmath.demo_volatility` | Step-by-step historical sigma, option valuation, and hedge fills |
 | `finmath.batch` | One metrics row per independent simulation run |
 | `finmath.diagnostics` | Market composition and inactivity diagnostics |
 | `finmath.btc_data` | Download and validate public BTCUSDT data |
@@ -64,6 +65,7 @@ For example:
 ```bash
 python3 -m finmath.demo_hedge
 python3 -m finmath.demo_options
+python3 -m finmath.demo_volatility
 python3 -m finmath.batch --replications 3 --steps 50 --burn-in 10
 ```
 
@@ -140,6 +142,20 @@ Burn-in does not restart portfolios. Use `analysis_records` for final metrics.
 Volatility is `None` when fewer than two returns remain. A no-trade step retains
 its price and zero return rather than being dropped.
 
+## Dynamic historical volatility
+
+The loop calculates annualised sample volatility over the last 30 completed
+log returns. Until a full window is available it uses a labelled initial value
+of 0.5; a floor of 0.0001 keeps Black–Scholes inputs positive. These are
+explicit modelling settings, not calibrated values.
+
+`StepRecord.volatility` is the estimate available before the step's trades;
+`closing_volatility` incorporates its final closing mark and is passed to the
+next step. `HedgeContext.volatility` supplies the first estimate to option
+agents. The default option adapter uses `volatility_source="market"`; explicit
+`"fixed"` mode retains each position's supplied volatility as a control.
+See [dynamic volatility](docs/DYNAMIC_VOLATILITY.md) for formulas and timing.
+
 ## Matching and accounting
 
 `Market.begin_step(quotes)` replaces previous dealer quotes.
@@ -203,6 +219,7 @@ Detailed definitions and cycle controls are in [market diagnostics](docs/MARKET_
 - [Options integration guide](docs/OPTIONS_GUIDE.md)
 - [Hedge API](docs/HEDGING_API.md)
 - [Integrated simulation](docs/INTEGRATED_OPTIONS.md)
+- [Dynamic historical volatility](docs/DYNAMIC_VOLATILITY.md)
 - [Calibration and experiment guide](docs/CALIBRATION_GUIDE.md)
 - [Literature notes](docs/LITERATURE.md)
 - [Report section](docs/REPORT.md)

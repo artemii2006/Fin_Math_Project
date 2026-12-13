@@ -7,6 +7,7 @@ from statistics import mean, stdev
 
 from finmath.agents import Fundamentalist, NoiseTrader, SpotDealer, TrendFollower
 from finmath.market import Market, Order, Portfolio, Side, Trade
+from finmath.volatility import RollingVolatilityConfig, VolatilityEstimate, estimate_volatility
 from finmath.hedging import (HedgeAccount, HedgeContext, HedgeDecision, HedgeOrderExecution,
                              HedgePluginInfo, HedgeReport, HedgeSpec, load_hedgers)
 
@@ -42,8 +43,11 @@ class SimulationConfig:
     news_volatility: float = 0.0
     price_mark: str = "last_trade"
     hedgers: tuple[HedgeSpec, ...] = ()
+    volatility_config: RollingVolatilityConfig = RollingVolatilityConfig()
 
     def __post_init__(self):
+        if not isinstance(self.volatility_config, RollingVolatilityConfig):
+            raise ValueError("volatility_config must be a RollingVolatilityConfig")
         if not isinstance(self.participants, tuple) or not self.participants:
             raise ValueError("participants must be a nonempty tuple")
         if not all(isinstance(p, Participant) for p in self.participants):
@@ -122,6 +126,8 @@ class StepRecord:
     next_flow_reference: float | None = None
     last_trade_price: float | None = None
     hedge_reports: tuple[HedgeReport, ...] = ()
+    volatility: VolatilityEstimate | None = None
+    closing_volatility: VolatilityEstimate | None = None
 
     @property
     def volume_btc(self) -> float:
@@ -203,11 +209,13 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
     flow_reference = initial_spot
     news_log = 0.0
     last_trade_price = initial_spot
+    volatility = estimate_volatility(history, config.step_years, config.volatility_config)
 
     for step in range(config.steps):
         # 1. Freeze public information. Current-step fills are not visible yet.
         known_history = tuple(history)
         opening_spot = known_history[-1]
+        decision_volatility = volatility
         if config.fundamental_anchor == "public_news" and config.news_volatility:
             sigma = config.news_volatility
             news_log += -0.5 * sigma ** 2 * config.step_years + sigma * sqrt(config.step_years) * news_rng.gauss(0, 1)
@@ -266,7 +274,8 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
                 before = HedgeAccount(spec.trader_id, account.cash, account.btc)
                 context = HedgeContext(step, (step + 1) * config.step_years, config.step_years,
                                        opening_spot, decision_spot, known_history + (decision_spot,),
-                                       before, remaining_quotes, spot_trades, config.fee_rate)
+                                       before, remaining_quotes, spot_trades, config.fee_rate,
+                                       volatility=decision_volatility)
                 decision = agent.on_step(context)
                 if not isinstance(decision, HedgeDecision):
                     raise ValueError(f"Hedger {spec.trader_id} must return HedgeDecision")
@@ -303,12 +312,16 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             # second last-print delay in the flow feedback loop.
             market.spot = flow_reference
 
+        # The new close may update the NEXT decision's volatility, never the
+        # volatility already used for this interval's option orders.
+        volatility = estimate_volatility(known_history + (market.spot,), config.step_years,
+                                         config.volatility_config)
         hedge_reports = []
         for agent, context, decision, executions in executed_hedges:
             account = portfolios[context.account.trader_id]
             report = HedgeReport(step, (step + 1) * config.step_years, context.spot, market.spot,
                                  context.account, HedgeAccount(context.account.trader_id, account.cash, account.btc),
-                                 decision, executions)
+                                 decision, executions, decision_volatility, volatility)
             hedge_reports.append(report)
             agent.on_execution(report)
 
@@ -334,6 +347,8 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             next_flow_reference=flow_reference if config.dealer_anchor == "order_flow" else None,
             last_trade_price=last_trade_price,
             hedge_reports=tuple(hedge_reports),
+            volatility=decision_volatility,
+            closing_volatility=volatility,
         ))
 
     return SimulationResult(config, seed, initial_accounts, tuple(records), tuple(h[2] for h in hedgers))

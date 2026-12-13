@@ -1,5 +1,5 @@
 {
-  "purpose": "Integrated fixed option-book valuation and shared BTC hedge execution demo",
+  "purpose": "Integrated supplied option book with historical volatility and shared BTC hedge execution",
   "limitations": [
     "No option trade, premium transfer, collateral or expiry settlement",
     "Illustrative parameters; not a calibrated research baseline",
@@ -54,33 +54,39 @@
         "factory": "finmath.options.integration:make_hedger",
         "initial_cash": 1000.0,
         "initial_btc": 0.1,
-        "parameters_json": "{\"rate\": 0.0, \"slippage_bps\": 200.0, \"min_change_btc\": 0.0001, \"positions\": [{\"contract\": {\"id\": \"call-100\", \"option_type\": \"call\", \"strike\": 100.0, \"expiry_years\": 0.08493150684931507, \"multiplier\": 1.0}, \"quantity\": -1.0, \"current_iv\": 0.5}]}"
+        "parameters_json": "{\"rate\": 0.0, \"slippage_bps\": 200.0, \"min_change_btc\": 0.0001, \"volatility_source\": \"market\", \"positions\": [{\"contract\": {\"id\": \"call-100\", \"option_type\": \"call\", \"strike\": 100.0, \"expiry_years\": 0.08493150684931507, \"multiplier\": 1.0}, \"quantity\": -1.0, \"current_iv\": 0.5}]}"
       }
-    ]
+    ],
+    "volatility_config": {
+      "window": 30,
+      "initial": 0.5,
+      "floor": 0.0001
+    }
   },
   "seed": 7,
   "hedge_plugins": [
     {
       "trader_id": "option_account",
       "factory": "finmath.options.integration:make_hedger",
-      "parameters_json": "{\"rate\": 0.0, \"slippage_bps\": 200.0, \"min_change_btc\": 0.0001, \"positions\": [{\"contract\": {\"id\": \"call-100\", \"option_type\": \"call\", \"strike\": 100.0, \"expiry_years\": 0.08493150684931507, \"multiplier\": 1.0}, \"quantity\": -1.0, \"current_iv\": 0.5}]}",
+      "parameters_json": "{\"rate\": 0.0, \"slippage_bps\": 200.0, \"min_change_btc\": 0.0001, \"volatility_source\": \"market\", \"positions\": [{\"contract\": {\"id\": \"call-100\", \"option_type\": \"call\", \"strike\": 100.0, \"expiry_years\": 0.08493150684931507, \"multiplier\": 1.0}, \"quantity\": -1.0, \"current_iv\": 0.5}]}",
       "seed": 15530185549013139316,
-      "module_sha256": "a382693a8611df837c6a79fa6056dd344e684d0778f42dc2ca2c210ae96c1c23"
+      "module_sha256": "14ad4030923e1a376c92b3a3acf5f4bc582ede7b475b891d4efe8de14c740c41"
     }
   ],
   "journal_includes_burn_in": true,
   "analysis_starts_at_step": 0,
   "source_sha256": {
     "finmath/market.py": "9da26f1b017c23803eeecff0d1c2be473680ee45bbcadcabe6f212afa6eb9d61",
-    "finmath/simulation.py": "a3c095a97ce492c2f23236b41603726ec0bef53f04ad1186f9f80d5dfbd8a038",
-    "finmath/hedging.py": "1416d71f735dd9e91e660e861880ab7eb656507bed02dd169fb661e09e957a14",
+    "finmath/simulation.py": "86e3c3d5cf946b8514427f0a2fed210874459f039f8d88aa62cdb184ce8e9f50",
+    "finmath/hedging.py": "92771a53b106a869011469c1a6c6feadfeceabcad0e03fb19491caf34abdb7c7",
     "finmath/agents.py": "868accfdb0559084546452fb3f3a58018d7e04f7f4a8fb9c1a2f3ea05f1c5b53",
     "finmath/presets.py": "0ad3a3105b99dacf3a69c4b88737cdeff49b24324f7fc931934a1f592ecedb42",
-    "finmath/options/integration.py": "a382693a8611df837c6a79fa6056dd344e684d0778f42dc2ca2c210ae96c1c23",
-    "finmath/options/valuation.py": "addcfe25f45012135988553b7a0f2b312859ce1ce39eaf05a1de6670c0c87dad",
+    "finmath/options/integration.py": "14ad4030923e1a376c92b3a3acf5f4bc582ede7b475b891d4efe8de14c740c41",
+    "finmath/options/valuation.py": "db46636e3af3243f9efc994e95b8858762f91d69603e14c94098bff30add6cba",
     "finmath/options/pricing.py": "36a8043b417445ea07a9a4aa938c011bac141d7e34326e525b4241658fbe96fc",
     "finmath/options/positions.py": "8eb4fc79d7465629fbf93cb77a3ec31e317884f2860a1e1876a113d880f5b118",
     "finmath/options/hedge.py": "057229ad7b86adc0d8f47d98cfe7f99f39af56fecb7b8d346f3d05dd95c43318",
-    "finmath/demo_integrated.py": "cbc2a122abc42c0e46424d7ef369c355247e1fab671e6ec8467beff1aed5cc35"
+    "finmath/volatility.py": "3079c9276e701769eb62deb8423cbb3c59a9eb91021494e2ec889ea62038a9b8",
+    "finmath/demo_integrated.py": "2cc2bcc5d963616cc538f0ad523df596b7bd27a526d330180ff0ca262eb13724"
   }
 }

@@ -26,7 +26,8 @@ is recorded rather than replaced by an assumed fill fraction.
 1. Ordinary BTC agents decide and trade.
 2. `OptionBookHedger` receives provisional spot, time in years, actual cash/BTC,
    and the shared market's remaining quotes.
-3. Pricing and position modules calculate Black–Scholes values, Greeks, and
+3. The loop supplies historical volatility from completed intervals. Pricing
+   and position modules calculate Black–Scholes values, Greeks, and
    aggregate delta with signed quantities, multipliers, and remaining maturity.
 4. `plan_hedge` calculates target `-option_delta_btc` minus actual BTC holdings.
    `compute_limit_price` and `to_order_args` produce order parameters.
@@ -50,6 +51,7 @@ from finmath.presets import liquidity_config
 from finmath.simulation import run
 
 parameters = {
+    "volatility_source": "market",
     "rate": 0.0,
     "carry": 0.0,
     "slippage_bps": 200.0,
@@ -74,8 +76,13 @@ rows = hedge_journal_rows(result.analysis_records)
 
 `expiry_years` is absolute time since simulation start, not time remaining.
 The first hedge phase is at `step_years`, then `(step + 1) * step_years`.
-Strike and spot must share price units. `current_iv` is a supplied annualised
-model volatility and is never replaced with an estimate using future prices.
+Strike and spot must share price units. In default `"market"` mode, the
+adapter replaces each position's input volatility with
+`context.volatility.annualized` for that decision. The value comes from the
+last 30 completed returns, with an explicit initial value until the window
+is full. `current_iv` remains a stored position parameter for the optional
+`"fixed"` control mode; it is not inferred market IV. Neither mode uses future
+prices. See [DYNAMIC_VOLATILITY.md](DYNAMIC_VOLATILITY.md) for exact timing.
 Every run creates a fresh agent.
 
 ## Journal
@@ -89,6 +96,9 @@ Every run creates a fresh agent.
   vega, theta, and rho, scaled by position quantities and contract multipliers.
 - `residual_delta_at_decision` combines decision-time option delta with actual
   post-fill BTC. It is not a Greek recalculated at the final mark.
+- `market_volatility` and `closing_market_volatility` identify sigma available
+  for the decision and the updated value for the next step. Startup source,
+  raw estimate, return count, and any pricing floor are recorded.
 
 `hedge_journal_rows(result.records)` returns CSV-ready rows, including steps
 without orders or fills. `analysis_records` excludes burn-in. The CLI writes

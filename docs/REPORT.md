@@ -9,7 +9,7 @@ This connects the behaviour of participants in the underlying market to the
 options module: hedging orders execute in the same market and consume the same
 liquidity.
 
-This section describes the implementation in `main` at commit `fccedcb`.
+This section describes the shared implementation and its recorded configurations.
 It distinguishes the spot-only development experiments from the integrated
 option-book demonstration; these use different populations and run lengths.
 
@@ -18,6 +18,56 @@ No spot agent is assigned a rule that changes implied volatility when
 disagreement increases. Whether such a relationship emerges in the integrated
 model must be tested separately after incorporating option expectations,
 trading, and IV calculations.
+
+## Literature Review and Modelling Rationale
+
+**Heterogeneous expectations.** Chiarella, Iori, and Perelló [1] investigate
+how trading behaviour affects prices and order flow in an agent-based limit
+order market. Agents combine fundamentalist, chartist, and noise components,
+and order sizes follow utility-based portfolio demand. Their simulations
+associate chartist behaviour with heavy tails and volatility clustering.
+This motivates our use of heterogeneous trading rules and composition
+comparisons. Our implementation instead separates the behaviours into
+heuristic strategy classes and uses dealer execution. The paper's results
+therefore motivate mechanisms to investigate; they do not establish that
+our simplified model reproduces those properties.
+
+**Dealer inventory risk.** Avellaneda and Stoikov [2] study quote placement
+by a risk-averse market maker facing stochastic prices and order arrivals.
+They derive inventory-dependent reservation prices and approximate bid/ask
+rules using stochastic control. In their numerical comparison, inventory-aware
+quoting reduces the dispersion of profit and terminal inventory relative to
+symmetric quoting, with some reduction in mean profit. This supports the
+economic rationale for shifting our dealer's quotes against excess inventory.
+Our prescribed inventory-skew rule does not solve their optimisation problem;
+its coefficients and any stabilising effects require separate justification
+and measurement in our simulation.
+
+**Flow, depth, and price impact.** Cont, Kukanov, and Stoikov [3] examine
+how order book events relate to short-horizon price changes using data on
+50 US stocks. They find an approximately linear relation between order-flow
+imbalance and price changes, with a slope inversely related to market depth.
+This motivates making the model's price impact depend on flow relative to
+liquidity. Their imbalance includes limit-order submissions and cancellations,
+whereas our Q includes only signed executed taker volume. Our exponential
+reference update and depth definition are modelling choices, not estimates
+transferred from the paper or a fitted law for BTC.
+
+**Empirical validation targets.** Cont [4] reviews statistical regularities
+across financial return series using empirical distributional and dependence
+analysis. The review identifies heavy tails, weak linear return dependence
+at many sampling scales, and persistence in volatility-related quantities.
+These findings motivate examining return ACF and distributional shape rather
+than judging a simulated price path visually. They are not universal numerical
+targets for every asset or frequency: the relevant properties must first be
+measured in our BTCUSDT sample. Matching one lag or a volatility level does
+not establish agreement with the full set of stylized facts.
+
+Together, these sources motivate behavioural heterogeneity, inventory-sensitive
+liquidity provision, flow-dependent price adjustment, and empirical diagnostics.
+They do not supply the numerical values of our assumed behavioural parameters.
+The report therefore distinguishes literature-based motivation from calibration
+and from experimental assumptions.
 
 ## Participants and Market State
 
@@ -167,12 +217,45 @@ that a trade executed at the reference price and does not change cash balances.
 The analysis separately examines returns of the marking price and of the
 series of last transaction prices recorded at each step.
 
+## Dynamic Historical Volatility
+
+The common loop computes a moving historical volatility from completed
+step-closing marks. With a full window of n = 30 log returns and interval
+duration dt, the estimator is
+
+    r_k = ln(p_k) - ln(p_(k-1)),
+    sigma_raw = sqrt(sum((r_k - mean(r))^2) / (n - 1)) / sqrt(dt),
+    sigma_input = max(sigma_floor, sigma_raw).
+
+The positive pricing floor is 0.0001 in annualised units. Until 30 completed
+returns are available, the input is an explicitly labelled initial value of
+0.5, with no reported raw estimate. A full window with zero variance retains
+a raw value of zero and a separate floor flag. The window, initial value,
+and floor are modelling assumptions, not calibrated BTC parameters.
+
+At the start of each interval, `volatility` uses only prices through its
+opening. This estimate is passed to the option module even though its pricing
+spot is observed later, after ordinary trades. Once ordinary and hedge orders
+have executed and the closing mark is final, `closing_volatility` includes
+that new close. It becomes the next interval's decision estimate. Thus neither
+the provisional current return nor the future hedge-impacted close enters the
+sigma used to form the current hedge.
+
+The initial known history may contribute to early windows. In the standard
+preset it contains five synthetic returns, so the first full estimate is
+available after 25 simulated closes. Burn-in removes analysis observations;
+it does not reset the estimator or portfolio state. This dynamic input is
+distinct from `SimulationResult.realized_volatility`, which measures sample
+volatility over all retained returns after a run. It is also distinct from
+implied volatility obtained by inverting a traded option price.
+
 ## Simulation Sequence and Hedger Integration
 
 Each call to run(config, seed) creates fresh portfolios and random number
 generator states. A simulation step proceeds as follows:
 
-1. Freeze the available history and update valuations if public news is enabled.
+1. Freeze the available history and its historical-volatility estimate;
+   update fundamental valuations if public news is enabled.
 2. All dealers post quotes using the selected reference and their own inventories;
    dealer order is randomised to determine priority at equal quote prices.
 3. Ordinary traders form decisions using the same available history.
@@ -181,7 +264,8 @@ generator states. A simulation step proceeds as follows:
    and submit decisions before any hedge executes.
 6. Randomise hedger execution priority and execute their orders against remaining
    depth without refreshing quotes; retain order sequence within each decision.
-7. Calculate total executed flow and update the marking price.
+7. Calculate total executed flow and update the marking price; incorporate
+   the completed close into the volatility estimate for the next interval.
 8. Return execution reports to hedgers and record trades, accounts, and the closing price.
 
 A hedger may receive a partial fill or no fill. It does not observe the future
@@ -196,8 +280,12 @@ decision price and time. For a zero-based step index j, the hedge-phase clock
 is (j + 1) dt. Contract expiry is absolute time since the start of the run;
 remaining maturity is max(expiry_years - time_years, 0). Signed quantities
 and BTC-per-contract multipliers scale each position's value and Greeks.
-Each position's annualised `current_iv` is supplied at launch and remains
-fixed in this adapter; it is not an IV inferred from option-market trades.
+In the default `volatility_source="market"` mode, this step's lagged historical
+sigma is used for each position's Black–Scholes inputs. The supplied contract
+and quantity remain unchanged. An explicit `"fixed"` control mode retains
+each position's input `current_iv` instead. Neither mode infers an IV from
+option-market trades; market mode currently applies the same historical sigma
+to all positions rather than introducing heterogeneous volatility forecasts.
 
 The hedge plan is calculated from the actual BTC balance:
 
@@ -215,6 +303,9 @@ Each step's `hedge_reports` records requested, filled, and unfilled absolute
 BTC quantities, actual cash/BTC before and after the hedge, fees, and individual
 trades. `signed_filled_btc` records the net BTC balance change. The next step
 recalculates the hedge from actual holdings rather than assuming a full fill.
+The journal also records historical sigma at decision time and after closing,
+raw sigma, bootstrap/rolling source, observed return count, the floor flag,
+and the option adapter's volatility-input mode.
 The reported residual is
 
     residual_delta_at_decision = option_delta_at_decision + actual_btc_after.
@@ -224,6 +315,123 @@ calculated at the closing mark. The immutable option-book observation also
 refers to decision time. Spot account equity remains cash plus marked BTC;
 it excludes option value. The book is supplied at launch, and option trades,
 premium transfers, collateral, and expiry cash settlement are not implemented.
+
+## Algorithms
+
+Algorithms 1–3 summarise the implemented scheduling, matching, and option-book
+hedging rules. The shared execution routine is the same in both ordinary and
+hedging phases. A price limit bounds execution; it does not guarantee a fill.
+
+**Algorithm 1. Shared simulation loop (`run(config, seed)`).**
+
+```text
+INPUT: configuration, master seed
+VALIDATE configuration and account identifiers
+CREATE fresh funded accounts, local RNGs, and hedger instances
+INITIALISE known history, reference state, and initial account snapshots
+volatility <- rolling estimate from known history, or labelled bootstrap
+FOR j = 0, ..., steps - 1:
+    known_history <- immutable copy of history
+    decision_volatility <- volatility
+    time <- (j + 1) * dt
+    UPDATE subjective valuations using the configured information rule
+    reference <- configured dealer anchor using available information
+    SHUFFLE dealer priority and generate funded quotes
+    BEGIN_STEP(quotes) once; cancel previous quotes
+    SAVE any quote-based anchor state needed by the next step
+    D <- max(total posted bid BTC, total posted ask BTC, depth_floor)
+
+    ordinary_orders <- decisions using the common known history
+    SHUFFLE ordinary_orders
+    ordinary_trades <- EXECUTE each order using Algorithm 2
+    provisional_spot <- current last trade, or the reference updated
+                        by ordinary executed flow in flow-mark mode
+    public_snapshot <- provisional_spot, known_history + provisional_spot,
+                       remaining quotes, ordinary trades, current time,
+                       and decision_volatility from completed prior intervals
+
+    COLLECT all hedge decisions using public_snapshot and each own account
+    VALIDATE all hedge decisions before the first hedge execution
+    SHUFFLE hedger priority; preserve order sequence within each decision
+    hedge_trades <- EXECUTE hedge orders using Algorithm 2 on remaining quotes
+
+    Q <- signed executed taker BTC from ordinary_trades and hedge_trades
+    IF order-flow anchoring: reference <- reference * exp(impact * Q / D)
+    closing_spot <- reference in flow-mark mode, otherwise current last trade
+    volatility <- rolling estimate including closing_spot, for the NEXT interval
+    CREATE execution reports with actual balances, fills, and final mark
+    NOTIFY every hedger, including agents that submitted no order
+    APPEND one closing price and a complete immutable step record
+END FOR
+RETURN full result; analysis_records retains records[burn_in:]
+```
+
+Dealer quotes are not refreshed between execution phases. The provisional
+decision price includes no hedge flow; the final reference includes the
+combined flow once. Burn-in changes the analysis view, not the simulated
+state or portfolio evolution. Invalid decisions and callback errors stop a run
+rather than silently removing a replication.
+
+**Algorithm 2. Shared BTC matching (`Market.execute`).**
+
+```text
+INPUT: incoming price-limited order and currently remaining dealer quotes
+SELECT opposite-side quotes excluding the incoming account's own quotes
+SORT by best opposing price; preserve submission priority for price ties
+remaining <- requested BTC
+FOR each selected quote:
+    IF quote violates the incoming limit: BREAK
+    buyer, seller <- accounts determined by order side
+    buyer_unit_cost <- quote_price, including taker fee if buyer initiated
+    quantity <- min(remaining, quote_remaining, seller_BTC,
+                    buyer_cash / buyer_unit_cost)
+    IF quantity <= 0: CONTINUE
+    TRANSFER quantity BTC and its notional; charge the initiating account's fee
+    UPDATE both accounts, collected fees, quote_remaining, and remaining
+    RECORD Trade at quote_price and update last traded price
+    IF remaining = 0: BREAK
+END FOR
+CANCEL any unfilled incoming remainder and RETURN actual trades
+```
+
+**Algorithm 3. Option-book hedge decision (`OptionBookHedger.on_step`).**
+
+```text
+INPUT: shared pre-hedge snapshot and fixed supplied option positions
+FOR each position:
+    sigma <- snapshot historical sigma in market mode, otherwise supplied current_iv
+    maturity <- max(absolute_expiry - current_time, 0)
+    IF expired: mark inactive and set its valuation/Greeks contribution to zero
+    ELSE: COMPUTE Black-Scholes price and Greeks at provisional spot,
+          remaining maturity, selected sigma, rate, and carry
+    SCALE contributions by signed contract quantity * BTC multiplier
+END FOR
+option_delta <- sum of signed position deltas
+change <- -option_delta - actual BTC holdings
+orders <- empty tuple
+IF abs(change) >= max(minimum_hedge_change, 1e-12):
+    side <- BUY if change > 0, otherwise SELL
+    limit <- provisional_spot * (1 + side_sign * total_allowance_bps / 10000)
+    orders <- one requested BTC order with quantity abs(change)
+RETURN orders, option_delta, and decision-time option-book snapshot
+ON_EXECUTION(report): retain report for feedback
+```
+
+An empty order tuple is still returned with the decision-time delta and book
+observation. Expiry handling in Algorithm 3 deactivates exposure only; it does
+not transfer an option payoff.
+
+### Illustrative Partial Execution: Implementation Check
+
+The separate one-step configuration in `output/integrated_partial/` illustrates
+Algorithms 2 and 3. It is not a research-scale result. An ordinary order first
+buys 0.15 BTC from an ask of 0.4 BTC at price 101. The calculated option delta
+is approximately -0.55609970 BTC. With initial holdings of 0.1 BTC, the hedger
+requests 0.45609970 BTC, receives 0.25 BTC, and leaves 0.20609970 BTC unfilled.
+Actual holdings become 0.35 BTC and cash becomes 974.72475 after the taker fee.
+Residual delta at decision time is approximately -0.20609970 BTC. This check
+confirms that partial fills are logged. Separate multistep integration tests
+verify that subsequent hedge plans use actual holdings after partial execution.
 
 ## Parameters of the Configuration Studied
 
@@ -257,6 +465,9 @@ These are not the legacy configuration's parameters.
 | Taker fee | 0.001 of traded notional | Model assumption; not an estimate of an exchange fee |
 | Annualised sigma_news when news is enabled | 0.35 | Illustrative exogenous parameter |
 | Interval length | 1/365 of a year | Alignment with daily data |
+| Historical-volatility window | 30 completed returns | Model assumption |
+| Initial annualised volatility before a full window | 0.5 | Bootstrap assumption, explicitly logged |
+| Positive volatility floor for pricing | 0.0001 | Numerical modelling choice; raw zero retained |
 
 The default integrated demonstration, generated by `integrated_config()`,
 uses this spot candidate and the following additional settings:
@@ -267,7 +478,8 @@ uses this spot candidate and the following additional settings:
 | Hedge account initial cash / BTC | 1000 model currency units / 0.1 BTC | Model assumption |
 | Supplied option book | One short European call; quantity -1 | Model assumption; no opening option trade |
 | Strike / multiplier | 100 / 1 BTC per contract | Model assumption |
-| Annualised model volatility `current_iv` | 0.5 | Model assumption; not estimated market IV |
+| Option volatility-input mode | `market` | Rolling historical sigma from the common loop |
+| Stored position `current_iv` | 0.5 | Used only by the optional fixed-input control mode |
 | Risk-free rate / carry | 0 / 0 | Model assumption |
 | Absolute expiry | (steps + 30)/365 years; 1530/365 for the default run | Chosen to expire after the run |
 | Hedge spread / slippage allowance | 0 / 200 basis points | Model assumption |
@@ -284,7 +496,7 @@ than a research-scale simulation.
 ## Preliminary Technical and Empirical Validation
 
 Technical checks cover execution, budget constraints, reproducibility, history
-recording, and hedging agent integration. At the time of writing, all 161
+recording, and hedging agent integration. At the time of writing, all 173
 automated tests pass. Across the saved spot-only development runs, the maximum
 absolute reconciliation error was approximately 1.46 × 10^-10 model currency
 units for cash including collected fees, and approximately 1.31 × 10^-12 BTC
@@ -311,11 +523,36 @@ literature on the properties of financial returns [4].
 | Pearson kurtosis, median across runs | 1.01 | 3.15 | 7.33 |
 | Share of steps without trades, mean across runs | 7.79% | 0% | — |
 
-These figures come from `output/spot_validation/summary.csv` and
+Figure 1 places the two tabulated configurations in the wider development
+comparison. It shows why reference-price changes must be assessed jointly
+with trading activity: the flow-only control can lose activity even when the
+reference update is well defined. The candidate's lower lag-1 ACF should also
+be read alongside the dependence remaining at other lags.
+
+![Spot development profiles: autocorrelation, inactivity, volatility, and marking](../output/spot_validation/spot_validation.png)
+
+**Figure 1. Spot-only development diagnostics.** The five profiles are
+`legacy`, `flow_only`, `liquidity`, `news`, and `smooth_news`, as defined in
+`validation_configs`. Every profile has 120 agents and 30 independent runs
+(seeds 101–130), with 1,760 steps and the first 300 discarded, leaving 1,460
+daily-interval returns. Top left: pointwise median return ACF over runs.
+Top right: mean fraction of retained steps without trades. Bottom left:
+median annualised volatility of closing marks and stepwise last transaction
+prices; the dashed line is BTCUSDT volatility from daily closes over
+2022-01-01–2025-12-31. Bottom right: the first 250 retained price observations
+for `smooth_news`, seed 101, distinguishing marks and actual transaction
+prices. The legacy and flow-only populations contain 45 fundamentalists,
+45 trend followers, and 30 dealers; the other profiles contain 35, 35, 20,
+and 30 fundamentalists, trend followers, noise traders, and dealers respectively.
+These profiles change multiple mechanisms and are not calibrated models or
+one-parameter causal experiments. Source: saved `output/spot_validation/` results.
+
+The tabulated values come from `output/spot_validation/summary.csv` and
 `real_metrics.json`, with configurations and provenance in the accompanying
 manifest. They describe the saved spot-only experiment, not the 1,500-step
-integrated demonstration. All five saved configuration specifications still
-match the current generators; a replay of seed 101 for the legacy and
+integrated demonstration. Rolling-volatility logging does not enter the
+ordinary spot strategies and leaves these spot-only mechanisms unchanged.
+A replay of seed 101 for the legacy and
 `smooth_news` profiles reproduces their saved run-level statistics.
 
 Dependence between consecutive returns weakened in the candidate: its lag-1
@@ -327,6 +564,27 @@ dependence structure. Structure remains at other lags; the absence of
 dependence across all lags has not been established. The heavy tails of
 empirical BTC returns have not yet been reproduced.
 
+Figure 2 compares dependence and distributional shape directly with BTCUSDT.
+The remaining ACF trough in the candidate demonstrates why near-zero lag-1
+correlation alone is insufficient. The kurtosis distributions also make the
+gap to empirical return tails visible, despite the improved volatility scale.
+
+![BTCUSDT versus spot simulations: return ACF and run-level Pearson kurtosis](figures/btc_return_diagnostics.png)
+
+**Figure 2. Empirical gaps in return dependence and kurtosis.** The `legacy`
+and `smooth_news` spot-only configurations use the populations described in
+Figure 1, each with 30 independent runs, seeds 101–130, 1,760 steps, burn-in
+300, and 1,460 retained daily-interval returns. Panel (a) plots the pointwise
+median ACF at lags 1–40, with shaded between-run 5th–95th percentiles; these
+bands are not confidence intervals. The red curve is the ACF of 1,460 daily
+BTCUSDT log returns for the 2022-01-01–2025-12-31 closing-price sample.
+Panel (b) shows per-run Pearson kurtosis: boxes indicate quartiles and the
+median, whiskers extend to observations within 1.5 interquartile ranges, and
+points show all 30 run values. Reference lines indicate empirical BTCUSDT
+kurtosis and the normal-distribution value of 3. No hypothesis test is implied.
+Source: saved ACF and replication files in `output/spot_validation/` and the
+validated BTCUSDT data. Reproduction: `python3 scripts/build_report_figures.py`.
+
 The development stages being compared differ in several mechanisms
 simultaneously. The improvement therefore cannot be attributed to a single
 parameter. Configurations were selected through exploratory analysis, and the
@@ -337,20 +595,14 @@ for the overall project.
 
 The integrated execution check is recorded separately in
 `output/integrated_options/`. Its 1,500-step seed-7 journal is reproduced by
-the current code. After discarding 300 steps, the sum of absolute requested
-hedge quantities is 10.67675427 BTC and the filled sum is the same; the unfilled
-sum is zero in this particular run. These are cumulative rebalancing volumes,
-not the final BTC holding, and do not imply guaranteed full execution.
-
-The separate one-step check in `output/integrated_partial/` demonstrates a
-liquidity-constrained fill. An ordinary order first buys 0.15 BTC from an ask
-of 0.4 BTC at price 101. The calculated option delta is approximately
--0.55609970 BTC. With initial holdings of 0.1 BTC, the hedger requests
-0.45609970 BTC, receives 0.25 BTC, and leaves 0.20609970 BTC unfilled.
-Actual holdings become 0.35 BTC and cash becomes 974.72475 after the taker fee.
-Residual delta at decision time is approximately -0.20609970 BTC. This check
-confirms that partial fills are logged. Separate multistep integration tests
-verify that subsequent hedge plans use actual holdings after partial execution.
+the current code with dynamic historical-volatility inputs. After discarding
+300 steps, the sum of absolute requested hedge quantities is 14.83079017 BTC,
+the filled sum is 14.45014931 BTC, and 0.38064086 BTC remains unfilled across
+orders. These are cumulative rebalancing volumes, not the final BTC holding.
+The first 25 decisions use the labelled bootstrap estimate; subsequent decisions
+use rolling estimates. In the retained segment, the pricing input ranges
+approximately from 21.91% to 62.00% annualised. These observations describe
+one technical integration run, not a hypothesis test or a calibrated baseline.
 
 ## Limitations and Scope of the Conclusions
 

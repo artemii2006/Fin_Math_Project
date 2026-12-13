@@ -20,6 +20,7 @@ from finmath.simulation import Participant, SimulationConfig, run
 def integrated_config(steps=1500, burn_in=300):
     config = liquidity_config(steps, burn_in, public_news=True)
     parameters = dict(rate=0.0, slippage_bps=200.0, min_change_btc=0.0001,
+                      volatility_source="market",
                       positions=[dict(
                           contract=dict(id="call-100", option_type="call", strike=100.0,
                                         expiry_years=(steps + 30) * config.step_years,
@@ -57,7 +58,7 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     manifest = dict(
-        purpose="Integrated fixed option-book valuation and shared BTC hedge execution demo",
+        purpose="Integrated supplied option book with historical volatility and shared BTC hedge execution",
         limitations=["No option trade, premium transfer, collateral or expiry settlement",
                      "Illustrative parameters; not a calibrated research baseline",
                      "One extra hedge agent; research population shares require a separate baseline"],
@@ -69,7 +70,7 @@ def main():
                "finmath/agents.py", "finmath/presets.py", "finmath/options/integration.py",
                "finmath/options/valuation.py", "finmath/options/pricing.py",
                "finmath/options/positions.py", "finmath/options/hedge.py",
-               "finmath/demo_integrated.py")
+               "finmath/volatility.py", "finmath/demo_integrated.py")
     manifest["source_sha256"] = {
         name: hashlib.sha256((root / name).read_bytes()).hexdigest() for name in sources}
     (args.output / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")

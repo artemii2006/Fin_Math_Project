@@ -5,6 +5,7 @@ Positions are supplied at launch, not traded here. No premium or settlement
 cash flows are booked.
 """
 
+from dataclasses import replace
 from math import isfinite
 
 from finmath.hedging import HedgeDecision
@@ -26,13 +27,17 @@ class OptionBookHedger:
     """Reprice a fixed option book and replan from ACTUAL BTC each step.
 
     Decisions see the post-ordinary/pre-hedge spot and the simulation clock.
-    current_iv is each position's supplied annualized model volatility.
+    Market mode uses lagged completed-return volatility from the shared loop.
+    Fixed mode retains each position's supplied annualized model volatility.
     Observations in HedgeDecision.option_book are at decision time, not at
     closing spot. Expired positions cease contributing; payoff is not settled.
     """
 
     def __init__(self, parameters, seed):
         self.rate = _finite(parameters.get("rate", 0.0), "rate")
+        self.volatility_source = parameters.get("volatility_source", "market")
+        if self.volatility_source not in ("market", "fixed"):
+            raise ValueError("volatility_source must be 'market' or 'fixed'")
         self.carry = _finite(parameters.get("carry", 0.0), "carry")
         self.min_change = _finite(parameters.get("min_change_btc", 0.0), "min_change_btc")
         self.half_spread_bps = _finite(parameters.get("half_spread_bps", 0.0), "half_spread_bps")
@@ -61,9 +66,15 @@ class OptionBookHedger:
         self.last_report = None
 
     def on_step(self, context):
-        book = mark_option_book(self.positions, context.spot, context.time_years,
-                                self.rate, self.carry)
-        delta = portfolio_delta_btc(self.positions, context.spot, context.time_years,
+        positions = self.positions
+        if self.volatility_source == "market":
+            if context.volatility is None:
+                raise ValueError("Market volatility is required in market mode")
+            positions = tuple(replace(p, current_iv=context.volatility.annualized)
+                              for p in self.positions)
+        book = mark_option_book(positions, context.spot, context.time_years,
+                                self.rate, self.carry, volatility_source=self.volatility_source)
+        delta = portfolio_delta_btc(positions, context.spot, context.time_years,
                                     self.rate, self.carry)
         plan = plan_hedge(delta, context.account.btc, self.min_change)
         orders = ()

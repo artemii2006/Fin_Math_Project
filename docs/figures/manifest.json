@@ -1,0 +1,59 @@
+{
+  "purpose": "Report-only visualisation of saved experiments; no calibration or hypothesis tests",
+  "figure": "btc_return_diagnostics.png",
+  "profiles": [
+    "legacy",
+    "smooth_news"
+  ],
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119,
+    120,
+    121,
+    122,
+    123,
+    124,
+    125,
+    126,
+    127,
+    128,
+    129,
+    130
+  ],
+  "steps": 1760,
+  "burn_in": 300,
+  "retained_returns": 1460,
+  "empirical_instrument": "Binance spot BTCUSDT",
+  "empirical_period": [
+    "2022-01-01",
+    "2025-12-31"
+  ],
+  "acf_bands": "Pointwise between-run 5th\u201395th percentiles; not confidence intervals",
+  "kurtosis_boxes": "Median, quartiles, 1.5-IQR whiskers; all 30 run values overlaid",
+  "source_sha256": {
+    "output/spot_validation/manifest.json": "f1de31c324905046c1a6573a2576a3524f9706b377a59fe98b184c57c0468452",
+    "output/spot_validation/autocorrelations.json": "83dc22ee2cf527fd112492638b41be69f0169b22bdd3764788c46392855ba925",
+    "output/spot_validation/replications.csv": "d1ded903d60d3ba0f7676d2761617e7b4591bf08b39674b7214e62504de7a5d5",
+    "output/spot_validation/real_metrics.json": "98fe9c707f5adba8160b98d50cd7719e75f7c3f1970ce38d306d31358e331f83",
+    "data/btcusdt_daily/btcusdt_daily.csv": "cf8fb3eadb72c2f3e42a97d6995d51341ac5294917d8491ab9d1c26df9399505",
+    "data/btcusdt_daily/manifest.json": "b63bd436f68c6b9d0d4e3449c6dcd135443c41c60d5efa8a2bd46845aecca2cb",
+    "scripts/build_report_figures.py": "560c65d64e7e71d1baa95f8b8d6fa58f3ffa5acb3ea1a15c4744ada26bbfdff9"
+  }
+}

@@ -15,6 +15,7 @@ disagreement and option prices have not yet been established.
 | Pricing, IV, Greeks, option positions | `finmath/options/` | Implemented |
 | Option-book hedging through the shared market | `finmath/options/integration.py` | Implemented |
 | Actual/partial fill journal | `finmath/hedging.py` | Implemented |
+| Stepwise historical volatility and option input | `finmath/volatility.py`, shared loop and option adapter | Implemented; window/startup/floor uncalibrated |
 | Real BTCUSDT data and provenance | `finmath/btc_data.py`, `data/` | Available |
 | Composition, cycle, and empirical diagnostics | Diagnostic modules and `output/` | Exploratory results |
 | Option trades, premiums, collateral, settlement | Separate options ledger | Not implemented |

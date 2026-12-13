@@ -14,6 +14,7 @@ from typing import Protocol
 
 from finmath.market import Order, Portfolio, Trade
 from finmath.options.valuation import OptionBookSnapshot
+from finmath.volatility import VolatilityEstimate
 
 
 def _reject_json_constant(value):
@@ -79,6 +80,7 @@ class HedgeContext:
     quotes: tuple[Order, ...]
     spot_trades: tuple[Trade, ...]
     fee_rate: float
+    volatility: VolatilityEstimate | None = None
 
 
 @dataclass(frozen=True)
@@ -129,6 +131,8 @@ class HedgeReport:
     after: HedgeAccount
     decision: HedgeDecision
     executions: tuple[HedgeOrderExecution, ...]
+    decision_volatility: VolatilityEstimate | None = None
+    closing_volatility: VolatilityEstimate | None = None
 
     @property
     def requested_btc(self) -> float:
@@ -207,6 +211,8 @@ def hedge_journal_rows(records):
     for record in records:
         for report in record.hedge_reports:
             book = report.decision.option_book
+            vol = report.decision_volatility
+            closing_vol = report.closing_volatility
             rows.append(dict(
                 step=report.step, time_years=report.time_years,
                 trader_id=report.before.trader_id,
@@ -220,5 +226,12 @@ def hedge_journal_rows(records):
                 residual_delta_at_decision=report.residual_delta_at_decision,
                 execution_count=len(report.trades),
                 hedge_fees=sum(t.fee for t in report.trades),
+                market_volatility=vol.annualized if vol else None,
+                raw_market_volatility=vol.raw_annualized if vol else None,
+                volatility_source=vol.source if vol else None,
+                volatility_observations=vol.observations if vol else None,
+                volatility_floored=vol.floored if vol else None,
+                closing_market_volatility=closing_vol.annualized if closing_vol else None,
+                option_volatility_source=book.volatility_source if book else None,
             ))
     return rows

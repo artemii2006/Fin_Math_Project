@@ -40,6 +40,14 @@ an actual BTC price without rescaling changes their economic meaning.
 | `initial_accounts` | Initial account snapshots |
 | `realized_volatility` | Retained sample SD divided by `sqrt(step_years)` |
 
+The step-level rolling estimate is distinct from this final realised-volatility
+statistic. `volatility_config` specifies its return window, startup value, and
+positive pricing floor. `StepRecord.volatility` uses completed prior intervals;
+`closing_volatility` includes the new close. Estimator state is not reset at
+burn-in. Include the input mode (`market` or `fixed`) and estimator settings
+when comparing configurations. Historical spot-only prices are unaffected by
+logging sigma; integrated hedge feedback can change the price path.
+
 Each step records quotes, orders, trades, accounts, prices, return, cumulative
 fees, and selected price/valuation mechanisms. No-trade observations remain
 in the series. Hedge orders and trades are included in the shared execution log.

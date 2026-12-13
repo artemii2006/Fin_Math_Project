@@ -23,6 +23,13 @@ strike must use the same currency per BTC. Time is measured in years;
 volatility is annualised and rates are continuously compounded. Handle zero
 remaining maturity and prices outside IV inversion bounds explicitly.
 
+The integrated adapter defaults to `volatility_source="market"`, using the
+common loop's historical sigma at each decision. For an explicit fixed-sigma
+control, set `volatility_source="fixed"`. The market estimate uses completed
+intervals, not the current provisional or future closing return. This is a
+historical Black–Scholes input, not an observed implied volatility; see
+[dynamic volatility](DYNAMIC_VOLATILITY.md).
+
 Daily BTCUSDT candles estimate historical underlying volatility. They are
 neither option quotes nor a Heston calibration. Execution prices and marks are
 distinct: `Trade.price` transfers cash, while `closing_spot` can be a flow-based

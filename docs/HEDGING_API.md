@@ -71,8 +71,13 @@ public market snapshot.
 | `quotes` | Immutable remaining quotes after ordinary trades |
 | `spot_trades` | Ordinary trades in the current interval |
 | `fee_rate` | Taker fee rate |
+| `volatility` | Immutable historical estimate from completed intervals before this step |
 
 The final hedge-impacted mark and future observations are unavailable.
+`volatility.annualized` is the positive model input; `raw_annualized`,
+`observations`, `source`, and `floored` disclose estimation and startup details.
+It excludes the provisional current-step return even though that provisional
+price is available for option pricing. See [volatility timing](DYNAMIC_VOLATILITY.md).
 Current-interval information follows this declared phase ordering, not a
 precomputed future price path.
 
@@ -127,6 +132,7 @@ rather than silently skipping a seed.
 | `requested_btc`, `filled_btc`, `unfilled_btc` | Total absolute quantities |
 | `signed_filled_btc` | Actual BTC balance change |
 | `residual_delta_at_decision` | Submitted option delta plus actual BTC after fills |
+| `decision_volatility`, `closing_volatility` | Historical sigma used for this decision and updated for the next |
 
 Each `HedgeOrderExecution` stores the order and actual trades and exposes
 `filled_quantity` and `unfilled_quantity`. Zero fills are valid. Cash and BTC
@@ -139,6 +145,8 @@ and label that observation explicitly.
 All reports appear in `StepRecord.hedge_reports`; step orders and trades include
 both phases in execution order. Use `result.analysis_records` to exclude
 burn-in, and `hedge_journal_rows(records)` for CSV-ready records.
+The exporter includes market sigma, raw sigma, observation count, bootstrap/
+rolling source, floor flag, next-step sigma, and the option book's input mode.
 
 ## Boundaries
 
