@@ -10,6 +10,8 @@ from finmath.market import Market, Order, Portfolio, Side, Trade
 from finmath.volatility import RollingVolatilityConfig, VolatilityEstimate, estimate_volatility
 from finmath.hedging import (HedgeAccount, HedgeContext, HedgeDecision, HedgeOrderExecution,
                              HedgePluginInfo, HedgeReport, HedgeSpec, load_hedgers)
+from finmath.options.market import (OptionMarketContext, OptionMarketSpec,
+                                    load_option_markets)
 
 
 @dataclass(frozen=True)
@@ -23,7 +25,6 @@ class Participant:
     def __post_init__(self):
         if not isinstance(self.strategy, (Fundamentalist, TrendFollower, NoiseTrader, SpotDealer)):
             raise ValueError("Unsupported strategy")
-        # Reuse the portfolio's finite, nonnegative balance validation.
         Portfolio(self.initial_cash, self.initial_btc)
 
 
@@ -43,6 +44,7 @@ class SimulationConfig:
     news_volatility: float = 0.0
     price_mark: str = "last_trade"
     hedgers: tuple[HedgeSpec, ...] = ()
+    option_markets: tuple[OptionMarketSpec, ...] = ()
     volatility_config: RollingVolatilityConfig = RollingVolatilityConfig()
 
     def __post_init__(self):
@@ -57,6 +59,9 @@ class SimulationConfig:
             raise ValueError("Participant IDs must be unique")
         if not isinstance(self.hedgers, tuple) or not all(isinstance(h, HedgeSpec) for h in self.hedgers):
             raise ValueError("hedgers must be a tuple of HedgeSpec objects")
+        if not isinstance(self.option_markets, tuple) or not all(
+                isinstance(m, OptionMarketSpec) for m in self.option_markets):
+            raise ValueError("option_markets must be a tuple of OptionMarketSpec objects")
         all_ids = ids + [h.trader_id for h in self.hedgers]
         if len(set(all_ids)) != len(all_ids):
             raise ValueError("Spot and hedge account IDs must be unique")
@@ -128,6 +133,9 @@ class StepRecord:
     hedge_reports: tuple[HedgeReport, ...] = ()
     volatility: VolatilityEstimate | None = None
     closing_volatility: VolatilityEstimate | None = None
+    option_trades: tuple[dict, ...] = ()
+    option_settlements: tuple[dict, ...] = ()
+    atm_ivs: tuple[dict, ...] = ()
 
     @property
     def volume_btc(self) -> float:
@@ -144,7 +152,6 @@ class SimulationResult:
 
     @property
     def prices(self) -> tuple[float, ...]:
-        """Initial price plus one closing price per simulated step."""
         return (self.config.initial_history[-1],) + tuple(r.closing_spot for r in self.records)
 
     @property
@@ -153,7 +160,6 @@ class SimulationResult:
 
     @property
     def analysis_prices(self) -> tuple[float, ...]:
-        """Include the boundary price needed for the first retained return."""
         return self.prices[self.config.burn_in:]
 
     @property
@@ -162,11 +168,6 @@ class SimulationResult:
 
     @property
     def realized_volatility(self) -> float | None:
-        """Annualized sample volatility using only post-burn-in returns.
-
-        Returns None if fewer than two returns remain. Initial prehistory is
-        available to strategies but never enters this final statistic.
-        """
         returns = self.analysis_log_returns
         return stdev(returns) / sqrt(self.config.step_years) if len(returns) >= 2 else None
 
@@ -177,17 +178,7 @@ def _snapshots(market: Market) -> tuple[AccountSnapshot, ...]:
 
 
 def run(config: SimulationConfig, seed: int) -> SimulationResult:
-    """Run isolated state using only a local RNG for order/dealer scheduling.
-
-    Ordinary spot strategies decide on one pre-step history before execution.
-    External hedgers then observe a common post-spot/pre-hedge snapshot.
-    Dealer order is shuffled to randomize priority for equal quote prices;
-    incoming orders are shuffled independently. Optional deterministic anchors
-    support mechanism experiments; defaults preserve the original model.
-    Optional noise agents use a separate RNG, public news changes beliefs, not
-    traded prices. Legacy configs do not consume either RNG. Seeds need not yield different
-    outcomes if order priority is immaterial.
-    """
+    """Run isolated state using only a local RNG for order/dealer scheduling."""
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise ValueError("seed must be a nonnegative integer")
     rng = Random(seed)
@@ -195,6 +186,7 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
     news_rng = Random(f"{seed}:news")
     hedge_rng = Random(f"{seed}:hedge_execution")
     hedgers = load_hedgers(config.hedgers, seed)
+    option_market_instances = load_option_markets(config.option_markets, seed)
     portfolios = {p.strategy.trader_id: Portfolio(p.initial_cash, p.initial_btc)
                   for p in config.participants}
     portfolios.update({h.trader_id: Portfolio(h.initial_cash, h.initial_btc) for h in config.hedgers})
@@ -212,7 +204,6 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
     volatility = estimate_volatility(history, config.step_years, config.volatility_config)
 
     for step in range(config.steps):
-        # 1. Freeze public information. Current-step fills are not visible yet.
         known_history = tuple(history)
         opening_spot = known_history[-1]
         decision_volatility = volatility
@@ -221,8 +212,6 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             news_log += -0.5 * sigma ** 2 * config.step_years + sigma * sqrt(config.step_years) * news_rng.gauss(0, 1)
         fundamental_multiplier = exp(news_log) if config.fundamental_anchor == "public_news" else 1.0
 
-        # 2. Refresh all dealers together. Alternative reference prices are
-        # experimental controls; none of them directly sets the traded price.
         fallback = config.dealer_anchor == "previous_midquote" and previous_midquote is None
         dealer_mid = (flow_reference if config.dealer_anchor == "order_flow" else
                       initial_spot if config.dealer_anchor == "fixed_initial" else
@@ -238,7 +227,6 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
         previous_midquote = ((max(bids) + min(asks)) / 2
                              if bids and asks and max(bids) < min(asks) else None)
 
-        # 3. Decide before trading. make_order() does not mutate portfolios.
         orders = []
         fundamental_shift = (mean(known_history[-config.fundamental_window:]) - initial_spot
                              if config.fundamental_anchor == "moving_average" else 0.0)
@@ -252,13 +240,46 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             if order is not None:
                 orders.append(order)
 
-        # 4. Randomized execution priority; unfilled incoming quantities expire.
         rng.shuffle(orders)
         fills = []
         for order in orders:
             fills.extend(market.execute(order))
-        # 4b. All hedge agents observe the same post-spot/pre-hedge snapshot.
-        # Factories never receive Market or live Portfolio references.
+
+        # Option market phase (before hedgers)
+        step_option_trades = []
+        step_option_atm_ivs = []
+        step_option_settlements = []
+        option_books = []
+        if option_market_instances:
+            for spec_i, market_obj, book in option_market_instances:
+                ctx = OptionMarketContext(
+                    step=step,
+                    time_years=(step + 1) * config.step_years,
+                    step_years=config.step_years,
+                    spot=market.spot,
+                    history=known_history,
+                    accounts_cash={k: p.cash for k, p in portfolios.items()},
+                    option_positions={k: tuple(v) for k, v in book.positions.items()},
+                    portfolios=portfolios,
+                    closing_spot=None,
+                )
+                step_result = market_obj.on_step(ctx)
+                for trade in step_result.trades:
+                    step_option_trades.append({
+                        "step": trade.step,
+                        "buyer_id": trade.buyer_id,
+                        "seller_id": trade.seller_id,
+                        "contract_id": trade.contract.id,
+                        "quantity": trade.quantity,
+                        "premium_per_contract": trade.premium_per_contract,
+                        "multiplier": trade.contract.multiplier,
+                        "total_premium": trade.total_premium,
+                        "fee": trade.fee,
+                    })
+                for iv_obs in step_result.atm_ivs:
+                    step_option_atm_ivs.append({"step": step, **iv_obs})
+                option_books.append((market_obj, book))
+
         pending_hedges = []
         if hedgers:
             spot_flow = sum(t.quantity if t.taker_id == t.buyer_id else -t.quantity for t in fills)
@@ -269,21 +290,24 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
                              if config.price_mark == "flow_reference" else market.spot)
             remaining_quotes = market.remaining_quotes()
             spot_trades = tuple(fills)
-            for spec, agent, _ in hedgers:
-                account = portfolios[spec.trader_id]
-                before = HedgeAccount(spec.trader_id, account.cash, account.btc)
+            all_option_positions = {}
+            for _, book in option_books:
+                for tid, plist in book.positions.items():
+                    all_option_positions.setdefault(tid, []).extend(plist)
+            for spec_h, agent, _ in hedgers:
+                account = portfolios[spec_h.trader_id]
+                before = HedgeAccount(spec_h.trader_id, account.cash, account.btc)
                 context = HedgeContext(step, (step + 1) * config.step_years, config.step_years,
                                        opening_spot, decision_spot, known_history + (decision_spot,),
                                        before, remaining_quotes, spot_trades, config.fee_rate,
-                                       volatility=decision_volatility)
+                                       volatility=decision_volatility,
+                                       option_positions=all_option_positions)
                 decision = agent.on_step(context)
                 if not isinstance(decision, HedgeDecision):
-                    raise ValueError(f"Hedger {spec.trader_id} must return HedgeDecision")
-                if any(o.trader_id != spec.trader_id for o in decision.orders):
-                    raise ValueError(f"Hedger {spec.trader_id} may only submit its own orders")
+                    raise ValueError(f"Hedger {spec_h.trader_id} must return HedgeDecision")
+                if any(o.trader_id != spec_h.trader_id for o in decision.orders):
+                    raise ValueError(f"Hedger {spec_h.trader_id} may only submit its own orders")
                 pending_hedges.append((agent, context, decision))
-            # Validate every batch before the first hedge execution. Shuffle
-            # only plugin priority, preserving each plugin's declared order.
             hedge_rng.shuffle(pending_hedges)
         executed_hedges = []
         for agent, context, decision in pending_hedges:
@@ -294,9 +318,7 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
                 orders.append(order)
                 executions.append(HedgeOrderExecution(order, executed))
             executed_hedges.append((agent, context, decision, tuple(executions)))
-        # New opt-in reference: signed EXECUTED taker flow, normalized by posted
-        # depth. Unlike last-trade anchoring it does not add a half-spread per
-        # print, and balanced executed flow leaves the reference unchanged.
+
         signed_flow = sum(t.quantity if t.taker_id == t.buyer_id else -t.quantity for t in fills)
         depth = max(config.flow_depth_floor_btc,
                     sum(q.quantity for q in quotes if q.side == Side.BUY),
@@ -306,16 +328,29 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
         if fills:
             last_trade_price = fills[-1].price
         if config.price_mark == "flow_reference":
-            # Explicit alternative mark: post-flow reference, not a fictional
-            # execution. Trade prices/cash transfers remain untouched. This
-            # makes the updated public price visible next step without a
-            # second last-print delay in the flow feedback loop.
             market.spot = flow_reference
 
-        # The new close may update the NEXT decision's volatility, never the
-        # volatility already used for this interval's option orders.
         volatility = estimate_volatility(known_history + (market.spot,), config.step_years,
                                          config.volatility_config)
+
+        # Option settlement (after final closing mark)
+        if option_books:
+            for market_obj, book in option_books:
+                ctx = OptionMarketContext(
+                    step=step,
+                    time_years=(step + 1) * config.step_years,
+                    step_years=config.step_years,
+                    spot=market.spot,
+                    history=known_history,
+                    accounts_cash={k: p.cash for k, p in portfolios.items()},
+                    option_positions={k: tuple(v) for k, v in book.positions.items()},
+                    portfolios=portfolios,
+                    closing_spot=market.spot,
+                )
+                settlements = market_obj.on_settlement(ctx)
+                for s in settlements:
+                    step_option_settlements.append({"step": step, **s})
+
         hedge_reports = []
         for agent, context, decision, executions in executed_hedges:
             account = portfolios[context.account.trader_id]
@@ -325,7 +360,6 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             hedge_reports.append(report)
             agent.on_execution(report)
 
-        # 5. Append exactly one closing price, even when there were no trades.
         history.append(market.spot)
         records.append(StepRecord(
             step=step,
@@ -349,6 +383,9 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             hedge_reports=tuple(hedge_reports),
             volatility=decision_volatility,
             closing_volatility=volatility,
+            option_trades=tuple(step_option_trades),
+            option_settlements=tuple(step_option_settlements),
+            atm_ivs=tuple(step_option_atm_ivs),
         ))
 
     return SimulationResult(config, seed, initial_accounts, tuple(records), tuple(h[2] for h in hedgers))

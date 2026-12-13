@@ -22,6 +22,7 @@ def contract(cid="c", ot=OptionType.CALL, K=100.0, expiry=1.0, multiplier=1.0):
 
 class TestTrade(unittest.TestCase):
     def test_total_premium(self):
+        # multiplier = 1.0 (default), quantity=2, premium=5 -> 10
         t = OptionTrade(0, "a", "b", contract(), 2.0, 5.0, 0.0)
         self.assertAlmostEqual(t.total_premium, 10.0)
 
@@ -29,6 +30,20 @@ class TestTrade(unittest.TestCase):
         t = OptionTrade(0, "a", "b", contract(), 1.5, 4.0)
         self.assertAlmostEqual(t.total_premium, 6.0)
         self.assertEqual(t.fee, 0.0)
+
+    # NEW: multiplier scaling in total_premium
+    def test_total_premium_with_multiplier(self):
+        # multiplier=10, quantity=2, premium=5 -> 2 * 10 * 5 = 100
+        t = OptionTrade(0, "a", "b",
+                        contract(multiplier=10.0), 2.0, 5.0, 0.0)
+        self.assertAlmostEqual(t.total_premium, 100.0)
+
+    # NEW: multiplier=1 must not change total_premium
+    def test_total_premium_multiplier_one_unchanged(self):
+        t1 = OptionTrade(0, "a", "b", contract(multiplier=1.0), 3.0, 7.0)
+        t2 = OptionTrade(0, "a", "b", contract(multiplier=1.0), 3.0, 7.0)
+        self.assertAlmostEqual(t1.total_premium, 21.0)
+        self.assertAlmostEqual(t1.total_premium, t2.total_premium)
 
 
 class TestBook(unittest.TestCase):
@@ -39,6 +54,7 @@ class TestBook(unittest.TestCase):
 
     def test_apply_trade_transfers_premium_and_positions(self):
         book, p = self._setup()
+        # multiplier=1, so premium=10
         t = OptionTrade(0, "inv", "mm", contract(), 1.0, 10.0, 0.0)
         book.apply_trade(t, p, iv_for_book=0.25)
         self.assertAlmostEqual(p["inv"].cash, 990.0)
@@ -48,12 +64,31 @@ class TestBook(unittest.TestCase):
         self.assertEqual(book.get_positions("inv")[0].current_iv, 0.25)
         self.assertEqual(book.fees_collected, 0.0)
 
+    # NEW: apply_trade with multiplier scales premium correctly
+    def test_apply_trade_with_multiplier_scales_premium(self):
+        # multiplier=10, quantity=1, premium=5 -> total=50
+        book, p = self._setup()
+        t = OptionTrade(0, "inv", "mm",
+                        contract(multiplier=10.0), 1.0, 5.0, 0.0)
+        book.apply_trade(t, p, iv_for_book=0.25)
+        self.assertAlmostEqual(p["inv"].cash, 1000.0 - 50.0)
+        self.assertAlmostEqual(p["mm"].cash, 1000.0 + 50.0)
+
+    # NEW: entry_premium includes multiplier, per contract convention
+    def test_entry_premium_includes_multiplier(self):
+        book, p = self._setup()
+        t = OptionTrade(0, "inv", "mm",
+                        contract(multiplier=10.0), 1.0, 5.0, 0.0)
+        book.apply_trade(t, p, iv_for_book=0.25)
+        # entry_premium should be premium_per_contract * multiplier = 50
+        self.assertAlmostEqual(
+            book.get_positions("inv")[0].entry_premium, 50.0)
+
     def test_fee_is_collected_not_destroyed(self):
         book, p = self._setup()
         t = OptionTrade(0, "inv", "mm", contract(), 1.0, 10.0, 0.5)
         book.apply_trade(t, p, iv_for_book=0.25)
         self.assertAlmostEqual(book.fees_collected, 0.5)
-        # sum(cash) + fees_collected must equal initial total
         total = sum(x.cash for x in p.values()) + book.fees_collected
         self.assertAlmostEqual(total, 2000.0)
 
@@ -94,12 +129,29 @@ class TestBook(unittest.TestCase):
             OptionTrade(0, "inv", "mm", contract(K=100.0), 2.0, 5.0, 0.0),
             p, iv_for_book=0.25)
         reports = book.settle_expired(now_years=1.0, S_T=110.0, portfolios=p)
-        # 2 long calls, intrinsic 10 -> investor +20, MM -20
+        # 2 long calls, intrinsic 10, multiplier 1 -> investor +20, MM -20
         self.assertAlmostEqual(p["inv"].cash, 1000.0 - 10.0 + 20.0)
         self.assertAlmostEqual(p["mm"].cash, 1000.0 + 10.0 - 20.0)
         self.assertEqual(len(reports), 2)
         for r in reports:
             self.assertAlmostEqual(r["intrinsic"], 10.0)
+
+    # NEW: settlement with multiplier scales payoff correctly
+    def test_settle_expired_with_multiplier(self):
+        book, p = self._setup()
+        # multiplier=10, quantity=1, K=100, S_T=110 -> intrinsic 10, payoff 100
+        book.apply_trade(
+            OptionTrade(0, "inv", "mm",
+                        contract(K=100.0, multiplier=10.0), 1.0, 5.0, 0.0),
+            p, iv_for_book=0.25)
+        reports = book.settle_expired(now_years=1.0, S_T=110.0, portfolios=p)
+        # premium paid = 1 * 10 * 5 = 50
+        # payoff = 1 * 10 * 10 = 100
+        self.assertAlmostEqual(p["inv"].cash, 1000.0 - 50.0 + 100.0)
+        self.assertAlmostEqual(p["mm"].cash, 1000.0 + 50.0 - 100.0)
+        for r in reports:
+            self.assertAlmostEqual(r["intrinsic"], 10.0)
+            self.assertAlmostEqual(r["multiplier"], 10.0)
 
     def test_settle_expired_call_otm(self):
         book, p = self._setup()
@@ -137,6 +189,19 @@ class TestBook(unittest.TestCase):
         book.settle_expired(now_years=1.0, S_T=110.0, portfolios=p)
         total = sum(x.cash for x in p.values()) + book.fees_collected
         self.assertAlmostEqual(total, 2000.0)
+
+    # NEW: settlement is idempotent (cannot pay twice)
+    def test_settle_idempotent(self):
+        book, p = self._setup()
+        book.apply_trade(
+            OptionTrade(0, "inv", "mm", contract(K=100.0), 1.0, 5.0, 0.0),
+            p, iv_for_book=0.25)
+        cash_after_first = None
+        book.settle_expired(now_years=1.0, S_T=110.0, portfolios=p)
+        cash_after_first = (p["inv"].cash, p["mm"].cash)
+        # Second call must not pay again
+        book.settle_expired(now_years=1.0, S_T=110.0, portfolios=p)
+        self.assertEqual((p["inv"].cash, p["mm"].cash), cash_after_first)
 
 
 class TestFee(unittest.TestCase):

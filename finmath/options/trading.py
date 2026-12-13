@@ -8,8 +8,16 @@ This module fills the gap left by `OptionBookHedger`, which receives a
      and collects option fees in its own `fees_collected` account.
   3. settle_expired closes expired positions, transfers payoff, returns report.
 
+Premium convention (matches OPTION_MARKET_CONTRACT.md, section 1):
+
+    price_per_btc = option quote in model currency per BTC of underlying
+    cash_premium  = filled_contracts * contract.multiplier * price_per_btc
+
+The multiplier is applied EXACTLY ONCE: in OptionTrade.total_premium and in
+OptionPosition.entry_premium. It is NOT applied again in apply_trade.
+
 Units (must match the spot engine):
-  premium_per_contract : USD per 1 contract
+  premium_per_contract : USD per 1 BTC of underlying notional
   quantity             : number of contracts (positive in OptionTrade;
                          signed inside OptionBook)
   payoff               : USD, signed (+ long, - short)
@@ -22,9 +30,9 @@ in the engine's Portfolio. Cash is conserved across the whole chain:
     sum(Portfolio.cash) + Market.fees_collected + OptionBook.fees_collected
         = constant
 
-Integration with `run()` is not included here. To use this book inside a
-simulation step, the shared `run()` needs an option-market callback; see the
-message to Participants 1 and 3.
+Integration with `run()` is specified in OPTION_MARKET_CONTRACT.md but not
+implemented here. The engine-owned option ledger and the option-market phase
+are the next integration step; see that document.
 """
 from __future__ import annotations
 
@@ -40,8 +48,10 @@ class OptionTrade:
     """One executed option trade between a buyer and a seller.
 
     quantity             : strictly positive; direction is buyer -> seller.
-    premium_per_contract : USD per 1 contract.
+    premium_per_contract : USD per 1 BTC of underlying notional.
     fee                  : USD paid by the buyer (taker); goes to fees_collected.
+
+    total_premium scales by contract.multiplier, per the integration contract.
     """
     step: int
     buyer_id: str
@@ -53,7 +63,9 @@ class OptionTrade:
 
     @property
     def total_premium(self) -> float:
-        return self.quantity * self.premium_per_contract
+        # FIXED: multiplier applied here, exactly once.
+        # Contract: cash_premium = filled * multiplier * price_per_btc
+        return self.quantity * self.contract.multiplier * self.premium_per_contract
 
 
 @dataclass
@@ -86,6 +98,9 @@ class OptionBook:
         Buyer pays premium + fee. Seller receives premium. Fee goes to
         `self.fees_collected` (not to the seller), mirroring Market.fees_collected.
 
+        premium already includes the contract multiplier via trade.total_premium,
+        so it must not be scaled again here.
+
         iv_for_book : the mark-to-model volatility used for Greeks on this
                       contract (usually the MM's mid-IV, not the traded IV).
         """
@@ -96,7 +111,7 @@ class OptionBook:
 
         buyer = portfolios[trade.buyer_id]
         seller = portfolios[trade.seller_id]
-        premium = trade.total_premium
+        premium = trade.total_premium  # already includes multiplier
         if buyer.cash < premium + trade.fee:
             raise ValueError(f"buyer {trade.buyer_id} cannot afford premium+fee")
 
@@ -104,14 +119,18 @@ class OptionBook:
         seller.cash += premium
         self.fees_collected += trade.fee
 
+        # FIXED: entry_premium includes the multiplier, to match total_premium.
+        # entry_premium is now USD per whole contract (not per BTC notional).
+        entry = trade.premium_per_contract * trade.contract.multiplier
+
         self.add_position(trade.buyer_id, OptionPosition(
             contract=trade.contract, quantity=+trade.quantity,
             current_iv=iv_for_book,
-            entry_premium=trade.premium_per_contract))
+            entry_premium=entry))
         self.add_position(trade.seller_id, OptionPosition(
             contract=trade.contract, quantity=-trade.quantity,
             current_iv=iv_for_book,
-            entry_premium=trade.premium_per_contract))
+            entry_premium=entry))
         self.trades.append(trade)
 
     def settle_expired(self, now_years: float, S_T: float,
@@ -122,6 +141,10 @@ class OptionBook:
           payoff = signed_quantity * intrinsic * multiplier
           portfolios[trader_id].cash += payoff
         Returns one dict per closed position for logging.
+
+        Idempotent: closed positions are removed, so a repeated call cannot
+        pay twice. Settlement uses the supplied S_T (caller passes the
+        engine's final closing mark in integration).
         """
         reports = []
         for trader_id, positions in self.positions.items():
@@ -142,6 +165,7 @@ class OptionBook:
                     option_type=pos.contract.option_type.value,
                     strike=pos.contract.strike,
                     quantity=pos.quantity,
+                    multiplier=pos.contract.multiplier,
                     S_T=S_T,
                     intrinsic=intrinsic,
                     payoff=payoff,
@@ -159,5 +183,9 @@ def option_fee(premium_total: float, fee_rate: float) -> float:
 
 def atm_implied_vol(S: float, K: float, T: float, r: float, premium: float,
                     option_type: OptionType, q: float = 0.0) -> float:
-    """Implied volatility of one option from its traded premium."""
+    """Implied volatility of one option from its traded premium.
+
+    premium here is price_per_btc (per BTC of underlying notional), matching
+    the Black-Scholes convention used in pricing.py.
+    """
     return implied_volatility(premium, S, K, T, r, option_type, q)

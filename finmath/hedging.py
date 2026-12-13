@@ -68,6 +68,11 @@ class HedgeContext:
     history ends with provisional spot at time_years. It contains no final
     hedge-impacted mark of this interval and no subsequent intervals.
     quotes are remaining posted depth; balance constraints are rechecked later.
+
+    option_positions (ADDED): optional immutable snapshot of option positions
+    per trader, keyed by trader_id. Populated by run() when option markets are
+    present; None otherwise. Backward compatible with hedge plugins that do
+    not read it.
     """
 
     step: int
@@ -81,6 +86,8 @@ class HedgeContext:
     spot_trades: tuple[Trade, ...]
     fee_rate: float
     volatility: VolatilityEstimate | None = None
+    # ADDED: option positions exposed to hedgers; None when no option market.
+    option_positions: dict | None = None
 
 
 @dataclass(frozen=True)
