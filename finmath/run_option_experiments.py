@@ -8,7 +8,7 @@ from importlib import import_module
 import json
 from pathlib import Path
 
-from finmath.assess_combined_btc_model import build_combined_config, source_version
+from finmath.assess_combined_btc_model import DEMO_MODULE, build_combined_config, source_version
 from finmath.collect_option_run_metrics import collect_option_run_metrics
 from finmath.prepare_option_experiments import DISAGREEMENT_LEVELS, MIN_IV_STEPS, RESULT_FIELDS, build_run_plan
 from finmath.run_spot_simulations import save_metrics
@@ -28,7 +28,7 @@ def build_journal(result, quote_snapshots):
     return journal
 
 
-def run_plan(model, plan, news_volatility, version, output):
+def run_plan(model, plan, news_volatility, version, output, assessment=None):
     configs = {}
     for row in plan:
         cell = row["disagreement"], row["liquidity"]
@@ -36,7 +36,7 @@ def run_plan(model, plan, news_volatility, version, output):
             config = build_combined_config(model, row["steps"], row["burn_in"], *cell)
             configs[cell] = replace(config, news_volatility=news_volatility)
     protocol = Path(__file__).resolve().parents[1] / "docs" / "EXPERIMENT_PROTOCOL.md"
-    manifest = dict(model=model.__name__, model_version=version, run_plan=plan,
+    manifest = dict(model=model.__name__, model_version=version, run_plan=plan, assessment=assessment,
                     protocol_sha256=sha256(protocol.read_bytes()).hexdigest(),
                     configurations=[dict(disagreement=d, liquidity=l, config=asdict(config))
                                     for (d, l), config in configs.items()])
@@ -104,14 +104,16 @@ def main() -> None:
         parser.error("The research model must provide build_config and option_quote_snapshots.")
     assessment = json.loads(args.assessment.read_text(encoding="utf-8"))
     version = source_version(model)
-    if not assessment["research"] or assessment["model"] != model.__name__ or assessment["model_version"] != version:
-        parser.error("Use a full combined-model assessment for this research model and source version.")
+    matches_model = assessment["model"] == model.__name__ and assessment["model_version"] == version
+    quick_check = args.check and assessment.get("quick") and assessment["model"] != DEMO_MODULE
+    if not matches_model or not (assessment["research"] or quick_check):
+        parser.error("Use an assessment of this model and source version. Final runs require a full assessment.")
     plan = build_run_plan()
     if args.check:
         first_runs = [row for row in plan if row["replication"] == 1]
         plan = [dict(row, seed=501 + index) for index, row in enumerate(first_runs)]
     output = args.output or Path("output/option_experiment_checks" if args.check else "output/option_experiments")
-    rows = run_plan(model, plan, assessment["news_volatility"], version, output)
+    rows = run_plan(model, plan, assessment["news_volatility"], version, output, assessment=assessment)
     if args.check:
         report_integration_checks(rows)
     failed = sum(row["status"] == "failed" for row in rows)

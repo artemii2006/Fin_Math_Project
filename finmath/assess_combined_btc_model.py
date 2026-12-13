@@ -111,7 +111,7 @@ def main() -> None:
     save_metrics(fit_runs, output / "calibration_runs.csv")
     save_metrics(comparison, output / "data_vs_model.csv")
     save_metrics(check_runs, output / "validation_runs.csv")
-    assessment = dict(model=model.__name__, model_version=source_version(model), research=research,
+    assessment = dict(model=model.__name__, model_version=source_version(model), research=research, quick=args.quick,
                       news_volatility=check_config.news_volatility, fit_seeds=list(fit_seeds),
                       validation_seeds=list(validation_seeds), disagreement=BASE_DISAGREEMENT,
                       liquidity=BASE_LIQUIDITY, calibration_target=best["target_annualized_volatility"],

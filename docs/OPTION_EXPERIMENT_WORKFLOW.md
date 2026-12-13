@@ -68,3 +68,10 @@ all fifteen reserved integration checks are in `output/option_experiment_checks/
 The assessment hash must match the current Python sources before final runs.
 [Combined validation](COMBINED_BTC_RESULTS.md) · [Integration results](RESEARCH_INTEGRATION_CHECKS.md).
 The 450 final seeds are separate from these checks.
+
+The earlier `finmath.option_experiment_model` import is retained as a
+compatibility alias for the shared configuration. Use `finmath.research_model`
+consistently to keep assessment model identifiers equal. A quick research
+assessment can feed `--check`; the 450-run command requires the full assessment.
+The original calls-and-puts, historical-mean adapter is superseded by the
+fixed-mean calls-only protocol.
