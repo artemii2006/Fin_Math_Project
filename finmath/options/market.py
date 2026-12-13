@@ -73,6 +73,30 @@ class OptionMarketPluginInfo:
 
 
 @dataclass(frozen=True)
+class OptionQuote:
+    """Immutable, pre-execution quote; prices per BTC and depth in contracts."""
+    step: int
+    time_years: float
+    contract_id: str
+    maker_id: str
+    spot: float
+    strike: float
+    expiry_years: float
+    remaining_years: float
+    remaining_days: float
+    option_type: str
+    multiplier: float
+    bid: float
+    ask: float
+    bid_quantity: float
+    ask_quantity: float
+    midpoint_iv: float | None
+    iv_status: str
+    is_atm: bool
+
+
+
+@dataclass(frozen=True)
 class OptionStepResult:
     trades: tuple[OptionTrade, ...] = ()
     settlements: tuple[dict, ...] = ()

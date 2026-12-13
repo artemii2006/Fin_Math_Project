@@ -2,7 +2,8 @@
 
 ## Order, position, and cash flow
 
-The shared loop performs ordinary BTC execution, separate option execution,
+The shared loop performs ordinary BTC execution, pre-execution option quote
+snapshots for all services, separate option execution,
 ledger-based hedge decisions, BTC hedge execution, final marking, and atomic
 cash settlement, in that order. Option orders never enter BTC `Market.execute`.
 
@@ -70,6 +71,17 @@ the quoted ask and they can fund the trade.
 Generic IV observations are distinct from the spot-ATM subset, with a default
 1% tolerance in strike/spot. Failed inversion remains missing with a status,
 not zero. Quotes outside the no-arbitrage bound are rejected before trading.
+
+## Renewable two-sided quotes
+
+`finmath.options.rolling:make_rolling_option_market` supplies calls (and optionally
+puts) with 25–35 days remaining and near-spot strikes. `D` sets normalized
+forecast dispersion; `L` scales quote depth on both sides. Investors can buy
+at ask or sell at bid. The engine freezes every service's immutable quotes
+before the first option fill and records them in `StepRecord.option_quotes`.
+The quote journal includes intervals without trades. Replacing a listing
+preserves old positions until their original expiry. See
+[rolling options](ROLLING_OPTIONS.md) for parameters and the JSON schema.
 
 ## Reproduction
 

@@ -12,7 +12,7 @@ from finmath.volatility import RollingVolatilityConfig, VolatilityEstimate, esti
 from finmath.hedging import (HedgeAccount, HedgeContext, HedgeDecision, HedgeOrderExecution,
                              HedgePluginInfo, HedgeReport, HedgeSpec, load_hedgers)
 from finmath.options.market import (OptionAccountSpec, OptionMarketContext, OptionMarketSpec,
-                                    OptionMarketPluginInfo, OptionStepResult, load_option_markets)
+                                    OptionMarketPluginInfo, OptionStepResult, OptionQuote, load_option_markets)
 from finmath.options.positions import OptionPosition
 from finmath.options.trading import settle_option_books
 
@@ -153,6 +153,7 @@ class StepRecord:
     option_positions: tuple[OptionAccountSnapshot, ...] = ()
     option_fees_collected: float = 0.0
     option_rejections: tuple[dict, ...] = ()
+    option_quotes: tuple[OptionQuote, ...] = ()
 
     @property
     def volume_btc(self) -> float:
@@ -282,6 +283,8 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
         step_option_ivs = []
         step_option_rejections = []
         option_books = []
+        step_option_quotes = []
+        option_contexts = []
         if option_market_instances:
             for spec_i, market_obj, book, info in option_market_instances:
                 previous_trades = len(book.trades)
@@ -297,6 +300,16 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
                     closing_spot=None,
                     volatility=decision_volatility,
                 )
+                prepare = getattr(market_obj, "prepare_quotes", None)
+                if prepare is not None:
+                    option_quote_snapshot = tuple(prepare(ctx))
+                    if not all(isinstance(q, OptionQuote) and q.step == step
+                               and q.time_years == ctx.time_years and q.spot == ctx.spot for q in option_quote_snapshot):
+                        raise ValueError("Invalid pre-execution option quote snapshot")
+                    step_option_quotes.extend(option_quote_snapshot)
+                option_contexts.append((market_obj, book, ctx, previous_trades))
+            # Freeze every component's quotes before the first option fill.
+            for market_obj, book, ctx, previous_trades in option_contexts:
                 step_result = market_obj.on_step(ctx)
                 if not isinstance(step_result, OptionStepResult):
                     raise ValueError("Option market must return OptionStepResult")
@@ -433,6 +446,7 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             option_positions=tuple(OptionAccountSnapshot(t, tuple(p)) for t, p in sorted(final_positions.items())),
             option_fees_collected=sum(book.fees_collected for _, book in option_books),
             option_rejections=tuple(step_option_rejections),
+            option_quotes=tuple(step_option_quotes),
         ))
 
     return SimulationResult(config, seed, initial_accounts, tuple(records), tuple(h[2] for h in hedgers),

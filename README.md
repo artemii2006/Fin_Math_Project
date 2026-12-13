@@ -10,6 +10,18 @@ Run the complete chain with `python3 -m finmath.demo_option_market`. It uses
 135 funded accounts and exports option trades, generic/ATM IV observations,
 settlement records, hedge fills, and cash reconciliation including both fee accounts.
 
+Renewable two-sided 25–35 day option quotes are available in the shared loop:
+
+```bash
+python3 -m finmath.demo_option_market --rolling --D 0.50 --L 1.25 --seed 7
+```
+
+This mode saves pre-execution quotes at every step, including steps without
+trades, in `output/rolling_options/option_quotes.json`. `D` controls forecast
+dispersion and `L` scales both sides' posted depth, subject to funding.
+See [rolling option quotes](docs/ROLLING_OPTIONS.md) for the interface,
+contract renewal, journal schema, and constraints.
+
 ## Installation and tests
 
 Python 3.11 or newer is required. Simulation and option calculations use the
