@@ -1,0 +1,74 @@
+[
+  {
+    "step": 0,
+    "contract_id": "call-100",
+    "buyer_id": "option_investor_4",
+    "iv": 0.527713124403546,
+    "status": "ok",
+    "spot": 100.76230731310223,
+    "strike": 100.0,
+    "remaining_years": 4.093150684931507,
+    "moneyness": 0.9924345984780452,
+    "is_atm": true
+  },
+  {
+    "step": 0,
+    "contract_id": "call-100",
+    "buyer_id": "option_investor_6",
+    "iv": 0.527713124403546,
+    "status": "ok",
+    "spot": 100.76230731310223,
+    "strike": 100.0,
+    "remaining_years": 4.093150684931507,
+    "moneyness": 0.9924345984780452,
+    "is_atm": true
+  },
+  {
+    "step": 0,
+    "contract_id": "call-100",
+    "buyer_id": "option_investor_7",
+    "iv": 0.527713124403546,
+    "status": "ok",
+    "spot": 100.76230731310223,
+    "strike": 100.0,
+    "remaining_years": 4.093150684931507,
+    "moneyness": 0.9924345984780452,
+    "is_atm": true
+  },
+  {
+    "step": 0,
+    "contract_id": "call-100",
+    "buyer_id": "option_investor_10",
+    "iv": 0.527713124403546,
+    "status": "ok",
+    "spot": 100.76230731310223,
+    "strike": 100.0,
+    "remaining_years": 4.093150684931507,
+    "moneyness": 0.9924345984780452,
+    "is_atm": true
+  },
+  {
+    "step": 0,
+    "contract_id": "call-100",
+    "buyer_id": "option_investor_11",
+    "iv": 0.527713124403546,
+    "status": "ok",
+    "spot": 100.76230731310223,
+    "strike": 100.0,
+    "remaining_years": 4.093150684931507,
+    "moneyness": 0.9924345984780452,
+    "is_atm": true
+  },
+  {
+    "step": 0,
+    "contract_id": "call-100",
+    "buyer_id": "option_investor_12",
+    "iv": 0.527713124403546,
+    "status": "ok",
+    "spot": 100.76230731310223,
+    "strike": 100.0,
+    "remaining_years": 4.093150684931507,
+    "moneyness": 0.9924345984780452,
+    "is_atm": true
+  }
+]

@@ -26,6 +26,7 @@ def batch_rows(config, seeds, plugin_records=None):
         executions = [e for report in reports for e in report.executions]
         residuals = [abs(r.residual_delta_at_decision) for r in reports
                      if r.residual_delta_at_decision is not None]
+        atm = [o["iv"] for r in records for o in r.atm_ivs if o.get("iv") is not None]
         if plugin_records is not None:
             plugin_records.append(dict(seed=seed, hedgers=[asdict(h) for h in result.hedge_plugins]))
         rows.append(dict(seed=seed, n_analysis_steps=len(records),
@@ -35,6 +36,10 @@ def batch_rows(config, seeds, plugin_records=None):
                          hedge_filled_btc=sum(e.filled_quantity for e in executions),
                          hedge_unfilled_btc=sum(e.unfilled_quantity for e in executions),
                          mean_abs_residual_delta_at_decision=mean(residuals) if residuals else None,
+                         option_trade_count=sum(len(r.option_trades) for r in records),
+                         option_settlement_count=sum(len(r.option_settlements) for r in records),
+                         atm_iv_observations=len(atm),
+                         mean_observed_atm_iv=mean(atm) if atm else None,
                          **stylized_facts(result.analysis_log_returns, config.step_years)))
     return rows
 

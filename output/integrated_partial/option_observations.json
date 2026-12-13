@@ -22,7 +22,8 @@
           "expired": false
         }
       ],
-      "volatility_source": "market"
+      "volatility_source": "market",
+      "position_source": "supplied"
     }
   }
 ]

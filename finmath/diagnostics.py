@@ -148,7 +148,7 @@ def diagnose(result: SimulationResult) -> Diagnostics:
     spreads = [r["quoted_spread"] for r in retained
                if r["quoted_spread"] is not None and r["quoted_spread"] > 0]
     summary = dict(
-        seed=result.seed, participants=len(config.participants) + len(config.hedgers), steps=config.steps,
+        seed=result.seed, participants=len(config.participants) + len(config.hedgers) + len(config.option_accounts), steps=config.steps,
         burn_in=config.burn_in, analysis_steps=len(retained),
         no_trade_fraction=sum(r["trades"] == 0 for r in retained) / len(retained),
         trailing_no_trade_steps=trailing,

@@ -18,7 +18,7 @@ def build(output: Path) -> Path:
     output.mkdir(parents=True, exist_ok=True)
     directories = ("finmath", "tests", "docs", "scripts", "data",
                    "output/diagnostics", "output/btc_comparison", "output/cycle_experiments",
-                   "output/spot_validation", "output/integrated_options", "output/integrated_partial")
+                   "output/spot_validation", "output/integrated_options", "output/integrated_partial", "output/option_market")
     files = [root / name for name in ("README.md", "pyproject.toml", ".gitignore", ".gitattributes")]
     allowed_suffixes = {".py", ".md", ".toml", ".csv", ".json", ".png", ".zip", ".CHECKSUM"}
     for directory in directories:
@@ -38,7 +38,7 @@ def build(output: Path) -> Path:
             dependencies[package] = None
     manifest = dict(
         snapshot="finmath-project",
-        status="Shared BTC simulation and option-book hedging ready; option settlement and calibration pending",
+        status="Shared BTC simulation and option-book hedging ready; option trading and settlement ready; calibration pending",
         created_at_utc=datetime.now(timezone.utc).isoformat(),
         python=platform.python_version(), dependencies=dependencies,
         file_count=len(files), files_sha256=hashes,

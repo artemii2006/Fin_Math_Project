@@ -108,13 +108,14 @@ with configuration, seeds, and source hashes. Printed statistics exclude burn-in
 ## Scope
 
 Positions are supplied at launch and do not change through option trades.
-Premiums, collateral, counterparties, and cash settlement are not implemented.
+This supplied-book demonstration does not create premiums, counterparties,
+or cash settlement. The complete trading chain is available separately through
+`python3 -m finmath.demo_option_market`; collateral/liquidation is not modelled.
 Expired positions are marked `expired` and excluded from valuation/hedging;
 a zero value means inactive, not that an expiry payoff has been settled.
 Full option PnL and total wealth cannot be inferred from this journal.
 `AccountSnapshot.equity` remains cash plus BTC, excluding option positions.
 
-Disagreement remains a separate forecast generator. Forecast distribution,
-option orders, transactions, and the IV emerging from them require an option
-market design. This integration covers supplied-book valuation and actual
-hedging, not the entire research question.
+The supplied-book example does not test disagreement. The separate option
+market supports valuation-based demand with normalised forecast dispersion;
+its economic calibration and statistical hypotheses still require experiments.

@@ -151,9 +151,11 @@ rolling source, floor flag, next-step sigma, and the option book's input mode.
 ## Boundaries
 
 Spot `Portfolio` and its equity contain cash and BTC only. An internal option
-book does not create a shared premium/settlement ledger. Full option trading
-requires funded counterparties, position transfers, collateral, and explicit
-expiry ordering.
+book does not by itself create a shared premium/settlement ledger. The separate
+option-market phase now provides that ledger; see [the integration contract](OPTION_MARKET_CONTRACT.md).
+Hedgers receive own positions as an immutable tuple. Their `after` balance is
+before settlement; `after_settlement` and `settlement_cash_flow` expose subsequent
+payments. Cash reconciliation includes both spot and option collected fees.
 
 ```bash
 python3 -m finmath.demo_hedge

@@ -1,5 +1,10 @@
 # Options Integration Guide
 
+The proposed order/position/settlement sequence and the selected long-only BTC
+hedging policy are specified in [the option-market contract](OPTION_MARKET_CONTRACT.md).
+That document distinguishes implemented hooks from the ledger and settlement
+features still to be implemented.
+
 Start with [project status](PROJECT_STATUS.md) and [the hedge API](HEDGING_API.md).
 `SimulationConfig.hedgers` connects option-book decisions to the shared BTC loop.
 The ready-made factory `finmath.options.integration:make_hedger` reprices supplied
@@ -65,22 +70,33 @@ Only 0.25 BTC executes; actual holdings become 0.35 BTC and residual delta is
 -0.25 BTC. This example uses a fixed external delta; `demo_integrated` calculates
 it from actual option positions on each step.
 
-## Remaining option-market integration
+## Implemented option-market integration
 
-The following phases require an explicit design:
+Run `python3 -m finmath.demo_option_market` for actual option trading,
+ledger-based hedges, and cash settlement. `OptionAccountSpec` registers funded
+option investors, while the hedging market maker uses `HedgeSpec` with empty
+supplied positions. `OptionMarketSpec` selects the matching service.
 
-1. Freeze public information and contract maturities.
-2. Refresh spot and option quotes.
-3. Form and execute spot and option orders in a declared sequence.
-4. Update both sides' option positions and cash premiums.
-5. Use the existing hedge phase on remaining BTC liquidity.
-6. Settle expired contracts exactly once and save final account snapshots.
+The shared loop executes option trades after ordinary BTC orders, then passes
+each hedger its immutable own ledger positions. Premiums affect the same cash
+accounts used for hedging. `HedgeContext.option_positions=None` means there is
+no market ledger; an empty tuple means the account has no executed exposure.
+Supplied and ledger positions cannot be mixed in one hedge account.
 
-Specify the time transition, expiry payoff, collateral release, and last-period
-hedge ordering. Contracts and positions already exist, but option trades,
-premiums, risk limits, funded counterparties, and settlement still require a
-shared ledger. The existing hedge contract does not create these cash flows.
+Settlement is centralised after the final closing mark. Every book is prepared
+before any cash payment; net payer shortfalls stop the run without partial
+payments or negative balances. Off-grid expiry uses the first endpoint reaching
+expiry, with both declared expiry and actual settlement time logged. No
+collateral or liquidation model is implied.
 
-Before final research runs, verify conservation with premiums and settlement,
-include option risk in appropriate snapshots, and freeze the combined model.
-Black–Scholes formulas do not require changing BTC execution mechanics.
+`HedgeReport.after` remains the post-hedge, pre-settlement balance.
+`after_settlement` and `settlement_cash_flow` identify later cash payments.
+Step records retain option positions, trades, rejections, both fee accounts,
+generic option IV observations, and a spot-ATM subset (default tolerance 1%).
+
+`market_order` demand is an unconditional one-purchase demonstration and rejects
+nonzero D. `valuation` demand compares each investor's BS value with the maker
+ask. Its forecast factors are normalised to cross-sectional mean one; D changes
+their dispersion, never quotes or IV directly. Missing IV remains missing.
+The current quote rule and finite contract experiment are not calibrated and
+do not establish the project's statistical conclusions.

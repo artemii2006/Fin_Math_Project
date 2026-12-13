@@ -18,7 +18,7 @@ disagreement and option prices have not yet been established.
 | Stepwise historical volatility and option input | `finmath/volatility.py`, shared loop and option adapter | Implemented; window/startup/floor uncalibrated |
 | Real BTCUSDT data and provenance | `finmath/btc_data.py`, `data/` | Available |
 | Composition, cycle, and empirical diagnostics | Diagnostic modules and `output/` | Exploratory results |
-| Option trades, premiums, collateral, settlement | Separate options ledger | Not implemented |
+| Option trades, premiums, ledger, settlement | `finmath/options/trading.py`, `market.py`, shared loop | Implemented; no collateral/liquidation model |
 | Final calibration and independent validation | Combined model | Pending |
 | Preregistered hypotheses, tests, effects, CIs | Research protocol | Pending |
 
@@ -76,7 +76,14 @@ run; changed source requires new research runs.
 
 ## Remaining work
 
-1. Specify option trading, premiums, funded counterparties, collateral, and expiry timing.
+The proposed integration decisions are recorded in
+[OPTION_MARKET_CONTRACT.md](OPTION_MARKET_CONTRACT.md): separate option orders,
+an engine-owned position ledger, final-mark cash settlement, and constrained
+hedging without BTC borrowing. Ledger and settlement are implemented; off-grid
+expiries settle at the first closing endpoint reaching expiry. The collateral
+and liquidation model remains outside the current implementation.
+
+1. Calibrate and validate the option market; specify collateral and liquidation if required.
 2. Define disagreement and option-market observables, including comparable ATM and maturity.
 3. Freeze a shared baseline with the required population proportions and parameter units.
 4. Identify real instruments, sources, periods, and the origin of every parameter.

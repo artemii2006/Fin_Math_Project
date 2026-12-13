@@ -4,14 +4,17 @@ from dataclasses import dataclass, replace
 from math import exp, isfinite, log, sqrt
 from random import Random
 from statistics import mean, stdev
+from types import MappingProxyType
 
 from finmath.agents import Fundamentalist, NoiseTrader, SpotDealer, TrendFollower
 from finmath.market import Market, Order, Portfolio, Side, Trade
 from finmath.volatility import RollingVolatilityConfig, VolatilityEstimate, estimate_volatility
 from finmath.hedging import (HedgeAccount, HedgeContext, HedgeDecision, HedgeOrderExecution,
                              HedgePluginInfo, HedgeReport, HedgeSpec, load_hedgers)
-from finmath.options.market import (OptionMarketContext, OptionMarketSpec,
-                                    load_option_markets)
+from finmath.options.market import (OptionAccountSpec, OptionMarketContext, OptionMarketSpec,
+                                    OptionMarketPluginInfo, OptionStepResult, load_option_markets)
+from finmath.options.positions import OptionPosition
+from finmath.options.trading import settle_option_books
 
 
 @dataclass(frozen=True)
@@ -46,6 +49,7 @@ class SimulationConfig:
     hedgers: tuple[HedgeSpec, ...] = ()
     option_markets: tuple[OptionMarketSpec, ...] = ()
     volatility_config: RollingVolatilityConfig = RollingVolatilityConfig()
+    option_accounts: tuple[OptionAccountSpec, ...] = ()
 
     def __post_init__(self):
         if not isinstance(self.volatility_config, RollingVolatilityConfig):
@@ -62,7 +66,10 @@ class SimulationConfig:
         if not isinstance(self.option_markets, tuple) or not all(
                 isinstance(m, OptionMarketSpec) for m in self.option_markets):
             raise ValueError("option_markets must be a tuple of OptionMarketSpec objects")
-        all_ids = ids + [h.trader_id for h in self.hedgers]
+        if not isinstance(self.option_accounts, tuple) or not all(
+                isinstance(a, OptionAccountSpec) for a in self.option_accounts):
+            raise ValueError("option_accounts must be a tuple of OptionAccountSpec objects")
+        all_ids = ids + [h.trader_id for h in self.hedgers] + [a.trader_id for a in self.option_accounts]
         if len(set(all_ids)) != len(all_ids):
             raise ValueError("Spot and hedge account IDs must be unique")
         if not any(isinstance(p.strategy, SpotDealer) for p in self.participants):
@@ -109,6 +116,12 @@ class AccountSnapshot:
 
 
 @dataclass(frozen=True)
+class OptionAccountSnapshot:
+    trader_id: str
+    positions: tuple[OptionPosition, ...]
+
+
+@dataclass(frozen=True)
 class StepRecord:
     """Post-step state, with the quotes and execution sequence that produced it."""
 
@@ -136,6 +149,10 @@ class StepRecord:
     option_trades: tuple[dict, ...] = ()
     option_settlements: tuple[dict, ...] = ()
     atm_ivs: tuple[dict, ...] = ()
+    option_ivs: tuple[dict, ...] = ()
+    option_positions: tuple[OptionAccountSnapshot, ...] = ()
+    option_fees_collected: float = 0.0
+    option_rejections: tuple[dict, ...] = ()
 
     @property
     def volume_btc(self) -> float:
@@ -149,6 +166,7 @@ class SimulationResult:
     initial_accounts: tuple[AccountSnapshot, ...]
     records: tuple[StepRecord, ...]
     hedge_plugins: tuple[HedgePluginInfo, ...] = ()
+    option_plugins: tuple[OptionMarketPluginInfo, ...] = ()
 
     @property
     def prices(self) -> tuple[float, ...]:
@@ -190,6 +208,11 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
     portfolios = {p.strategy.trader_id: Portfolio(p.initial_cash, p.initial_btc)
                   for p in config.participants}
     portfolios.update({h.trader_id: Portfolio(h.initial_cash, h.initial_btc) for h in config.hedgers})
+    portfolios.update({a.trader_id: Portfolio(a.initial_cash, a.initial_btc) for a in config.option_accounts})
+    for _, component, _, _ in option_market_instances:
+        for trader_id in (*getattr(component, "investor_ids", ()), getattr(component, "mm_id", None)):
+            if trader_id is not None and trader_id not in portfolios:
+                raise ValueError(f"Unregistered option account: {trader_id}")
     history = list(config.initial_history)
     market = Market(portfolios, initial_spot=history[-1], fee_rate=config.fee_rate)
     initial_accounts = _snapshots(market)
@@ -245,25 +268,40 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
         for order in orders:
             fills.extend(market.execute(order))
 
-        # Option market phase (before hedgers)
+        # A single provisional price is shared by option quoting and hedging.
+        spot_flow = sum(t.quantity if t.taker_id == t.buyer_id else -t.quantity for t in fills)
+        provisional_depth = max(config.flow_depth_floor_btc,
+                                sum(q.quantity for q in quotes if q.side == Side.BUY),
+                                sum(q.quantity for q in quotes if q.side == Side.SELL))
+        decision_spot = (flow_reference * exp(config.flow_impact * spot_flow / provisional_depth)
+                         if config.price_mark == "flow_reference" else market.spot)
+        # Privileged option matching services book premiums on the SAME accounts.
         step_option_trades = []
         step_option_atm_ivs = []
         step_option_settlements = []
+        step_option_ivs = []
+        step_option_rejections = []
         option_books = []
         if option_market_instances:
-            for spec_i, market_obj, book in option_market_instances:
+            for spec_i, market_obj, book, info in option_market_instances:
+                previous_trades = len(book.trades)
                 ctx = OptionMarketContext(
                     step=step,
                     time_years=(step + 1) * config.step_years,
                     step_years=config.step_years,
-                    spot=market.spot,
-                    history=known_history,
-                    accounts_cash={k: p.cash for k, p in portfolios.items()},
-                    option_positions={k: tuple(v) for k, v in book.positions.items()},
+                    spot=decision_spot,
+                    history=known_history + (decision_spot,),
+                    accounts_cash=MappingProxyType({k: p.cash for k, p in portfolios.items()}),
+                    option_positions=MappingProxyType({k: tuple(v) for k, v in book.positions.items()}),
                     portfolios=portfolios,
                     closing_spot=None,
+                    volatility=decision_volatility,
                 )
                 step_result = market_obj.on_step(ctx)
+                if not isinstance(step_result, OptionStepResult):
+                    raise ValueError("Option market must return OptionStepResult")
+                if tuple(book.trades[previous_trades:]) != step_result.trades:
+                    raise ValueError("Option-market reports must match actual ledger trades")
                 for trade in step_result.trades:
                     step_option_trades.append({
                         "step": trade.step,
@@ -275,9 +313,15 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
                         "multiplier": trade.contract.multiplier,
                         "total_premium": trade.total_premium,
                         "fee": trade.fee,
+                        "time_years": ctx.time_years,
+                        "strike": trade.contract.strike,
+                        "expiry_years": trade.contract.expiry_years,
+                        "option_type": trade.contract.option_type.value,
                     })
                 for iv_obs in step_result.atm_ivs:
                     step_option_atm_ivs.append({"step": step, **iv_obs})
+                step_option_ivs.extend(dict(step=step, **o) for o in step_result.option_ivs)
+                step_option_rejections.extend(dict(step=step, **o) for o in step_result.rejections)
                 option_books.append((market_obj, book))
 
         pending_hedges = []
@@ -301,7 +345,8 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
                                        opening_spot, decision_spot, known_history + (decision_spot,),
                                        before, remaining_quotes, spot_trades, config.fee_rate,
                                        volatility=decision_volatility,
-                                       option_positions=all_option_positions)
+                                       option_positions=(tuple(all_option_positions.get(spec_h.trader_id, ()))
+                                                         if option_market_instances else None))
                 decision = agent.on_step(context)
                 if not isinstance(decision, HedgeDecision):
                     raise ValueError(f"Hedger {spec_h.trader_id} must return HedgeDecision")
@@ -333,34 +378,32 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
         volatility = estimate_volatility(known_history + (market.spot,), config.step_years,
                                          config.volatility_config)
 
-        # Option settlement (after final closing mark)
+        # Preserve hedge cash BEFORE settlement; its transfers are logged separately.
+        after_hedges = {context.account.trader_id: HedgeAccount(
+            context.account.trader_id, portfolios[context.account.trader_id].cash,
+            portfolios[context.account.trader_id].btc) for _, context, _, _ in executed_hedges}
+        # Engine-owned settlement across all books is atomic and uses final marks.
         if option_books:
-            for market_obj, book in option_books:
-                ctx = OptionMarketContext(
-                    step=step,
-                    time_years=(step + 1) * config.step_years,
-                    step_years=config.step_years,
-                    spot=market.spot,
-                    history=known_history,
-                    accounts_cash={k: p.cash for k, p in portfolios.items()},
-                    option_positions={k: tuple(v) for k, v in book.positions.items()},
-                    portfolios=portfolios,
-                    closing_spot=market.spot,
-                )
-                settlements = market_obj.on_settlement(ctx)
-                for s in settlements:
-                    step_option_settlements.append({"step": step, **s})
+            settlements = settle_option_books(tuple(book for _, book in option_books),
+                                               (step + 1) * config.step_years, market.spot, portfolios)
+            step_option_settlements.extend(dict(step=step, **s) for s in settlements)
 
         hedge_reports = []
         for agent, context, decision, executions in executed_hedges:
             account = portfolios[context.account.trader_id]
             report = HedgeReport(step, (step + 1) * config.step_years, context.spot, market.spot,
-                                 context.account, HedgeAccount(context.account.trader_id, account.cash, account.btc),
-                                 decision, executions, decision_volatility, volatility)
+                                 context.account, after_hedges[context.account.trader_id],
+                                 decision, executions, decision_volatility, volatility,
+                                 after_settlement=(HedgeAccount(context.account.trader_id, account.cash, account.btc)
+                                                   if option_books else None))
             hedge_reports.append(report)
             agent.on_execution(report)
 
         history.append(market.spot)
+        final_positions = {}
+        for _, book in option_books:
+            for trader_id, positions in book.positions.items():
+                final_positions.setdefault(trader_id, []).extend(positions)
         records.append(StepRecord(
             step=step,
             time_years=(step + 1) * config.step_years,
@@ -386,6 +429,11 @@ def run(config: SimulationConfig, seed: int) -> SimulationResult:
             option_trades=tuple(step_option_trades),
             option_settlements=tuple(step_option_settlements),
             atm_ivs=tuple(step_option_atm_ivs),
+            option_ivs=tuple(step_option_ivs),
+            option_positions=tuple(OptionAccountSnapshot(t, tuple(p)) for t, p in sorted(final_positions.items())),
+            option_fees_collected=sum(book.fees_collected for _, book in option_books),
+            option_rejections=tuple(step_option_rejections),
         ))
 
-    return SimulationResult(config, seed, initial_accounts, tuple(records), tuple(h[2] for h in hedgers))
+    return SimulationResult(config, seed, initial_accounts, tuple(records), tuple(h[2] for h in hedgers),
+                            tuple(item[3] for item in option_market_instances))

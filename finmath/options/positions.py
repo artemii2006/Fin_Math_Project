@@ -28,6 +28,7 @@ Consistency with the engine:
 from __future__ import annotations
 
 from dataclasses import dataclass
+from math import isclose, isfinite
 from typing import Iterable
 
 from .pricing import (
@@ -55,20 +56,21 @@ class OptionContract:
             raise ValueError("contract id must not be empty")
         if not isinstance(self.option_type, OptionType):
             raise ValueError("option_type must be an OptionType member")
-        if self.strike <= 0:
+        if not isfinite(self.strike) or self.strike <= 0:
             raise ValueError("strike must be strictly positive")
-        if self.expiry_years <= 0:
+        if not isfinite(self.expiry_years) or self.expiry_years <= 0:
             raise ValueError("expiry_years must be strictly positive (absolute time)")
-        if self.multiplier <= 0:
+        if not isfinite(self.multiplier) or self.multiplier <= 0:
             raise ValueError("multiplier must be strictly positive")
 
     def is_expired(self, now_years: float) -> bool:
         """True if the contract has reached or passed its expiry."""
-        return now_years >= self.expiry_years
+        return now_years >= self.expiry_years or isclose(
+            now_years, self.expiry_years, rel_tol=0, abs_tol=1e-12)
 
     def time_to_expiry(self, now_years: float) -> float:
         """Remaining time in years, clipped to >= 0."""
-        return max(self.expiry_years - now_years, 0.0)
+        return 0.0 if self.is_expired(now_years) else self.expiry_years - now_years
 
 
 @dataclass(frozen=True)
@@ -85,10 +87,12 @@ class OptionPosition:
     entry_premium: float = 0.0
 
     def __post_init__(self):
-        if self.quantity != self.quantity:  # NaN
-            raise ValueError("quantity must not be NaN")
-        if self.current_iv <= 0 or self.current_iv != self.current_iv:
-            raise ValueError("current_iv must be strictly positive and not NaN")
+        if not isfinite(self.quantity):
+            raise ValueError("quantity must be finite")
+        if not isfinite(self.current_iv) or self.current_iv <= 0:
+            raise ValueError("current_iv must be finite and strictly positive")
+        if not isfinite(self.entry_premium) or self.entry_premium < 0:
+            raise ValueError("entry_premium must be finite and nonnegative")
 
 
 def position_delta_btc(pos: OptionPosition, S: float, now_years: float,

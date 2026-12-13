@@ -30,17 +30,21 @@ in the engine's Portfolio. Cash is conserved across the whole chain:
     sum(Portfolio.cash) + Market.fees_collected + OptionBook.fees_collected
         = constant
 
-Integration with `run()` is specified in OPTION_MARKET_CONTRACT.md but not
-implemented here. The engine-owned option ledger and the option-market phase
-are the next integration step; see that document.
+The shared run() owns these books and performs option execution before hedging
+and atomic settlement after final marking; see OPTION_MARKET_CONTRACT.md.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from math import isclose, isfinite
 from typing import Iterable
 
 from .pricing import OptionType, implied_volatility
 from .positions import OptionContract, OptionPosition, portfolio_delta_btc
+
+
+class OptionFundingError(ValueError):
+    """A valid order cannot be funded; balances and positions remain unchanged."""
 
 
 @dataclass(frozen=True)
@@ -61,6 +65,21 @@ class OptionTrade:
     premium_per_contract: float
     fee: float = 0.0
 
+    def __post_init__(self):
+        if isinstance(self.step, bool) or not isinstance(self.step, int) or self.step < 0:
+            raise ValueError("Trade step must be a nonnegative integer")
+        if not self.buyer_id or not self.seller_id or self.buyer_id == self.seller_id:
+            raise ValueError("Option trades require distinct registered counterparties")
+        if not isinstance(self.contract, OptionContract):
+            raise ValueError("trade.contract must be an OptionContract")
+        for value in (self.quantity, self.premium_per_contract, self.fee):
+            if not isfinite(value):
+                raise ValueError("Option trade values must be finite")
+        if self.quantity <= 0 or self.premium_per_contract < 0 or self.fee < 0:
+            raise ValueError("Quantity must be positive; premium and fee nonnegative")
+        if not isfinite(self.total_premium + self.fee):
+            raise ValueError("Option notional overflows")
+
     @property
     def total_premium(self) -> float:
         # FIXED: multiplier applied here, exactly once.
@@ -79,8 +98,18 @@ class OptionBook:
     positions: dict[str, list[OptionPosition]] = field(default_factory=dict)
     trades: list[OptionTrade] = field(default_factory=list)
     fees_collected: float = 0.0
+    contracts: dict[str, OptionContract] = field(default_factory=dict)
+    settled_contracts: set[str] = field(default_factory=set)
 
     def add_position(self, trader_id: str, position: OptionPosition) -> None:
+        if not isinstance(trader_id, str) or not trader_id or not isinstance(position, OptionPosition):
+            raise ValueError("Invalid option account or position")
+        old = self.contracts.get(position.contract.id)
+        if old is not None and old != position.contract:
+            raise ValueError("Contract ID cannot refer to different specifications")
+        if position.contract.id in self.settled_contracts:
+            raise ValueError("Cannot reopen a settled contract ID")
+        self.contracts[position.contract.id] = position.contract
         self.positions.setdefault(trader_id, []).append(position)
 
     def get_positions(self, trader_id: str) -> list[OptionPosition]:
@@ -109,75 +138,105 @@ class OptionBook:
         if trade.fee < 0:
             raise ValueError("fee must be nonnegative")
 
+        if trade.buyer_id not in portfolios or trade.seller_id not in portfolios:
+            raise ValueError("Option counterparties must have registered cash accounts")
+        old = self.contracts.get(trade.contract.id)
+        if old is not None and old != trade.contract:
+            raise ValueError("Contract ID cannot refer to different specifications")
+        if trade.contract.id in self.settled_contracts:
+            raise ValueError("Cannot trade a settled contract")
+        # Construct and validate both positions BEFORE any live balance changes.
+        entry = trade.premium_per_contract * trade.contract.multiplier
+        long = OptionPosition(trade.contract, trade.quantity, iv_for_book, entry)
+        short = OptionPosition(trade.contract, -trade.quantity, iv_for_book, entry)
         buyer = portfolios[trade.buyer_id]
         seller = portfolios[trade.seller_id]
+        if not all(isfinite(p.cash) and p.cash >= 0 for p in (buyer, seller)):
+            raise ValueError("Option accounts require nonnegative finite cash")
         premium = trade.total_premium  # already includes multiplier
         if buyer.cash < premium + trade.fee:
-            raise ValueError(f"buyer {trade.buyer_id} cannot afford premium+fee")
+            raise OptionFundingError(f"buyer {trade.buyer_id} cannot afford premium+fee")
+        if not isfinite(seller.cash + premium) or not isfinite(self.fees_collected + trade.fee):
+            raise ValueError("Option accounting overflows")
 
         buyer.cash -= premium + trade.fee
         seller.cash += premium
         self.fees_collected += trade.fee
 
-        # FIXED: entry_premium includes the multiplier, to match total_premium.
-        # entry_premium is now USD per whole contract (not per BTC notional).
-        entry = trade.premium_per_contract * trade.contract.multiplier
-
-        self.add_position(trade.buyer_id, OptionPosition(
-            contract=trade.contract, quantity=+trade.quantity,
-            current_iv=iv_for_book,
-            entry_premium=entry))
-        self.add_position(trade.seller_id, OptionPosition(
-            contract=trade.contract, quantity=-trade.quantity,
-            current_iv=iv_for_book,
-            entry_premium=entry))
+        self.contracts[trade.contract.id] = trade.contract
+        self.add_position(trade.buyer_id, long)
+        self.add_position(trade.seller_id, short)
         self.trades.append(trade)
 
-    def settle_expired(self, now_years: float, S_T: float,
-                       portfolios: dict) -> list[dict]:
-        """Settle expired contracts at S_T and remove them from the book.
-
-        For each expired position:
-          payoff = signed_quantity * intrinsic * multiplier
-          portfolios[trader_id].cash += payoff
-        Returns one dict per closed position for logging.
-
-        Idempotent: closed positions are removed, so a repeated call cannot
-        pay twice. Settlement uses the supplied S_T (caller passes the
-        engine's final closing mark in integration).
-        """
-        reports = []
+    def _settlement_plan(self, now_years, S_T, portfolios):
+        if not isfinite(now_years) or now_years < 0 or not isfinite(S_T) or S_T <= 0:
+            raise ValueError("Settlement requires finite nonnegative time and positive spot")
+        reports, net_cash, quantities, kept_positions, closed_ids = [], {}, {}, {}, set()
         for trader_id, positions in self.positions.items():
             kept = []
             for pos in positions:
-                if pos.contract.time_to_expiry(now_years) > 0:
+                if not pos.contract.is_expired(now_years):
                     kept.append(pos)
                     continue
-                if pos.contract.option_type is OptionType.CALL:
-                    intrinsic = max(S_T - pos.contract.strike, 0.0)
-                else:
-                    intrinsic = max(pos.contract.strike - S_T, 0.0)
+                if trader_id not in portfolios:
+                    raise ValueError("Unregistered settlement counterparty")
+                intrinsic = (max(S_T - pos.contract.strike, 0.0)
+                             if pos.contract.option_type is OptionType.CALL
+                             else max(pos.contract.strike - S_T, 0.0))
                 payoff = pos.quantity * intrinsic * pos.contract.multiplier
-                portfolios[trader_id].cash += payoff
-                reports.append(dict(
-                    trader_id=trader_id,
-                    contract_id=pos.contract.id,
-                    option_type=pos.contract.option_type.value,
-                    strike=pos.contract.strike,
-                    quantity=pos.quantity,
-                    multiplier=pos.contract.multiplier,
-                    S_T=S_T,
-                    intrinsic=intrinsic,
-                    payoff=payoff,
-                ))
-            self.positions[trader_id] = kept
-        return reports
+                if not isfinite(payoff):
+                    raise ValueError("Non-finite settlement payoff")
+                net_cash[trader_id] = net_cash.get(trader_id, 0.0) + payoff
+                quantities[pos.contract.id] = quantities.get(pos.contract.id, 0.0) + pos.quantity
+                closed_ids.add(pos.contract.id)
+                reports.append(dict(trader_id=trader_id, contract_id=pos.contract.id,
+                                    option_type=pos.contract.option_type.value,
+                                    strike=pos.contract.strike, quantity=pos.quantity,
+                                    multiplier=pos.contract.multiplier, S_T=S_T,
+                                    intrinsic=intrinsic, payoff=payoff, time_years=now_years,
+                                    expiry_years=pos.contract.expiry_years))
+            kept_positions[trader_id] = kept
+        if any(not isclose(q, 0.0, abs_tol=1e-10) for q in quantities.values()):
+            raise ValueError("Settlement requires balanced long/short counterparties")
+        return reports, net_cash, kept_positions, closed_ids
+
+    def settle_expired(self, now_years: float, S_T: float, portfolios: dict) -> list[dict]:
+        """Cash-settle expired exposures atomically, without borrowing or haircut.
+
+        Closed positions are removed, making repeated settlement idempotent.
+        A payer shortfall raises before changing any balances or positions.
+        """
+        return settle_option_books((self,), now_years, S_T, portfolios)
+
+
+def settle_option_books(books, now_years, S_T, portfolios):
+    """Prepare every book, check aggregate net payments, then commit once."""
+    plans = [book._settlement_plan(now_years, S_T, portfolios) for book in books]
+    aggregate = {}
+    for _, changes, _, _ in plans:
+        for trader_id, change in changes.items():
+            aggregate[trader_id] = aggregate.get(trader_id, 0.0) + change
+    for trader_id, change in aggregate.items():
+        cash = portfolios[trader_id].cash
+        if not isfinite(cash) or not isfinite(cash + change) or cash + change < 0:
+            raise ValueError(f"Settlement shortfall for {trader_id}: cash={cash}, net_payment={change}")
+    for trader_id, change in aggregate.items():
+        portfolios[trader_id].cash += change
+    reports = []
+    for index, (book, plan) in enumerate(zip(books, plans)):
+        entries, _, kept, closed = plan
+        book.positions = kept
+        book.settled_contracts.update(closed)
+        reports.extend(dict(market_index=index, **entry) for entry in entries)
+    return reports
 
 
 def option_fee(premium_total: float, fee_rate: float) -> float:
     """Taker fee in USD on the total premium. Clipped to [0, premium_total)."""
-    if fee_rate < 0 or fee_rate >= 1:
+    if not isfinite(fee_rate) or not 0 <= fee_rate < 1:
         raise ValueError("fee_rate must be in [0, 1)")
+    if not isfinite(premium_total) or premium_total < 0:
+        raise ValueError("premium_total must be finite and nonnegative")
     return premium_total * fee_rate
 
 

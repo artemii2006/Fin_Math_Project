@@ -67,13 +67,20 @@ class OptionBookHedger:
 
     def on_step(self, context):
         positions = self.positions
+        position_source = "supplied"
+        if context.option_positions is not None:
+            if self.positions:
+                raise ValueError("Do not mix supplied positions with the shared option ledger")
+            positions = context.option_positions
+            position_source = "ledger"
         if self.volatility_source == "market":
             if context.volatility is None:
                 raise ValueError("Market volatility is required in market mode")
             positions = tuple(replace(p, current_iv=context.volatility.annualized)
-                              for p in self.positions)
+                              for p in positions)
         book = mark_option_book(positions, context.spot, context.time_years,
-                                self.rate, self.carry, volatility_source=self.volatility_source)
+                                self.rate, self.carry, volatility_source=self.volatility_source,
+                                position_source=position_source)
         delta = portfolio_delta_btc(positions, context.spot, context.time_years,
                                     self.rate, self.carry)
         plan = plan_hedge(delta, context.account.btc, self.min_change)

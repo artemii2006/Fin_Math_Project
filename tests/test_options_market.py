@@ -32,7 +32,7 @@ def make_ctx(step=0, time_years=0.0, spot=100.0, portfolios=None,
 
 class TestSimpleOptionMarket(unittest.TestCase):
     def _market(self, **overrides):
-        params = dict(base_vol=0.25, rate=0.05, D=0.5,
+        params = dict(base_vol=0.25, rate=0.05, D=0.0,
                       contract_id="c", strike=105.0, expiry_years=0.5)
         params.update(overrides)
         return SimpleOptionMarket(params, OptionBook())
@@ -42,8 +42,9 @@ class TestSimpleOptionMarket(unittest.TestCase):
         p = {"investor": FakePortfolio(), "mm": FakePortfolio()}
         res = m.on_step(make_ctx(portfolios=p))
         self.assertEqual(len(res.trades), 1)
-        self.assertEqual(len(res.atm_ivs), 1)
-        self.assertGreater(res.atm_ivs[0]["iv"], 0.25)  # ask > mid
+        self.assertEqual(len(res.option_ivs), 1)
+        self.assertEqual(len(res.atm_ivs), 0)  # K=105, spot=100 is not within 1% ATM
+        self.assertGreater(res.option_ivs[0]["iv"], 0.25)  # ask > mid
         self.assertEqual(len(m.book.get_positions("investor")), 1)
         self.assertEqual(len(m.book.get_positions("mm")), 1)
         self.assertLess(p["investor"].cash, 10_000.0)

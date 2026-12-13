@@ -2,8 +2,13 @@
 
 An agent-based BTC spot market with reproducible simulation, finite dealer
 liquidity, portfolio accounting, option valuation, and shared-market delta hedging.
-Option trading, premiums, collateral, expiry settlement, and final calibration
-remain separate development tasks.
+Option trading, premium transfers, ledger-based hedging, and funded cash
+settlement are integrated. Collateral/liquidation modelling and final calibration
+remain development tasks.
+
+Run the complete chain with `python3 -m finmath.demo_option_market`. It uses
+135 funded accounts and exports option trades, generic/ATM IV observations,
+settlement records, hedge fills, and cash reconciliation including both fee accounts.
 
 ## Installation and tests
 
@@ -51,6 +56,7 @@ All runnable workflows are inside the `finmath` package:
 | `finmath.demo_price_feedback` | Isolate last-trade reference feedback |
 | `finmath.demo_hedge` | Shared BTC execution with illustrative fixed option delta |
 | `finmath.demo_options` | Standalone pricing, Greeks, IV, positions, and hedge planning |
+| `finmath.demo_option_market` | Actual option trades, ledger-based hedging, and expiry settlement |
 | `finmath.demo_integrated` | Option-book repricing and actual shared-market hedging |
 | `finmath.demo_volatility` | Step-by-step historical sigma, option valuation, and hedge fills |
 | `finmath.batch` | One metrics row per independent simulation run |

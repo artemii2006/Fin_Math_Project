@@ -32,6 +32,7 @@ class OptionBookSnapshot:
     time_years: float
     positions: tuple[OptionMark, ...]
     volatility_source: str = "fixed"
+    position_source: str = "supplied"
 
     @property
     def value(self) -> float:
@@ -44,7 +45,7 @@ class OptionBookSnapshot:
 
 def mark_option_book(positions: tuple[OptionPosition, ...], spot: float,
                      time_years: float, rate: float, carry: float = 0.0, *,
-                     volatility_source: str = "fixed") -> OptionBookSnapshot:
+                     volatility_source: str = "fixed", position_source: str = "supplied") -> OptionBookSnapshot:
     marks = []
     for pos in positions:
         contract = pos.contract
@@ -64,4 +65,4 @@ def mark_option_book(positions: tuple[OptionPosition, ...], spot: float,
                                 *([getattr(greeks, name) * scale for name in
                                    ("delta", "gamma", "vega", "theta", "rho")]
                                   if greeks is not None else [0.0] * 5), expired))
-    return OptionBookSnapshot(spot, time_years, tuple(marks), volatility_source)
+    return OptionBookSnapshot(spot, time_years, tuple(marks), volatility_source, position_source)

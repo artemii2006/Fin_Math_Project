@@ -1526,11 +1526,13 @@
         "parameters_json": "{\"rate\": 0.0, \"slippage_bps\": 200.0, \"min_change_btc\": 0.0001, \"volatility_source\": \"market\", \"positions\": [{\"contract\": {\"id\": \"call-100\", \"option_type\": \"call\", \"strike\": 100.0, \"expiry_years\": 4.191780821917808, \"multiplier\": 1.0}, \"quantity\": -1.0, \"current_iv\": 0.5}]}"
       }
     ],
+    "option_markets": [],
     "volatility_config": {
       "window": 30,
       "initial": 0.5,
       "floor": 0.0001
-    }
+    },
+    "option_accounts": []
   },
   "seed": 7,
   "hedge_plugins": [
@@ -1539,21 +1541,21 @@
       "factory": "finmath.options.integration:make_hedger",
       "parameters_json": "{\"rate\": 0.0, \"slippage_bps\": 200.0, \"min_change_btc\": 0.0001, \"volatility_source\": \"market\", \"positions\": [{\"contract\": {\"id\": \"call-100\", \"option_type\": \"call\", \"strike\": 100.0, \"expiry_years\": 4.191780821917808, \"multiplier\": 1.0}, \"quantity\": -1.0, \"current_iv\": 0.5}]}",
       "seed": 15530185549013139316,
-      "module_sha256": "14ad4030923e1a376c92b3a3acf5f4bc582ede7b475b891d4efe8de14c740c41"
+      "module_sha256": "6eaeeb4c7206b16e8804df01f1b8edcfba762cc9b2fbaec849bf5e41c8593f4c"
     }
   ],
   "journal_includes_burn_in": true,
   "analysis_starts_at_step": 300,
   "source_sha256": {
     "finmath/market.py": "9da26f1b017c23803eeecff0d1c2be473680ee45bbcadcabe6f212afa6eb9d61",
-    "finmath/simulation.py": "86e3c3d5cf946b8514427f0a2fed210874459f039f8d88aa62cdb184ce8e9f50",
-    "finmath/hedging.py": "92771a53b106a869011469c1a6c6feadfeceabcad0e03fb19491caf34abdb7c7",
+    "finmath/simulation.py": "17107b9336b1851b6534b27a4cb8845f408344fa97bafbf745a73d181405a668",
+    "finmath/hedging.py": "5f91a573385c89cee7baa45eb5f7eea842b9e5aff6783fd834a7ca33a5138d8a",
     "finmath/agents.py": "868accfdb0559084546452fb3f3a58018d7e04f7f4a8fb9c1a2f3ea05f1c5b53",
     "finmath/presets.py": "0ad3a3105b99dacf3a69c4b88737cdeff49b24324f7fc931934a1f592ecedb42",
-    "finmath/options/integration.py": "14ad4030923e1a376c92b3a3acf5f4bc582ede7b475b891d4efe8de14c740c41",
-    "finmath/options/valuation.py": "db46636e3af3243f9efc994e95b8858762f91d69603e14c94098bff30add6cba",
+    "finmath/options/integration.py": "6eaeeb4c7206b16e8804df01f1b8edcfba762cc9b2fbaec849bf5e41c8593f4c",
+    "finmath/options/valuation.py": "c089f28b39bccc9e0e790f20039359f08ae34c3fecf2a88c228b9f635e092451",
     "finmath/options/pricing.py": "36a8043b417445ea07a9a4aa938c011bac141d7e34326e525b4241658fbe96fc",
-    "finmath/options/positions.py": "8eb4fc79d7465629fbf93cb77a3ec31e317884f2860a1e1876a113d880f5b118",
+    "finmath/options/positions.py": "15c77730df090eceafb731563b03f9072fe70a8ed3ebafd7dfb13d049e4558b2",
     "finmath/options/hedge.py": "057229ad7b86adc0d8f47d98cfe7f99f39af56fecb7b8d346f3d05dd95c43318",
     "finmath/volatility.py": "3079c9276e701769eb62deb8423cbb3c59a9eb91021494e2ec889ea62038a9b8",
     "finmath/demo_integrated.py": "2cc2bcc5d963616cc538f0ad523df596b7bd27a526d330180ff0ca262eb13724"

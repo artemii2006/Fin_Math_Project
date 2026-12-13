@@ -63,15 +63,15 @@ print(report.decision.option_book.positions[0].current_iv)
 ```
 
 `OptionBookHedger` defaults to parameter `volatility_source="market"`.
-It copies each supplied position with the current market sigma for pricing and
+It reads executed ledger positions when an option market is connected, or
+supplied positions otherwise, and copies each with current market sigma for pricing and
 Greeks, without changing its contract or quantity. The original position input
 is retained. In explicit `"fixed"` mode, the position's supplied `current_iv`
 is used instead; market estimates are still calculated and logged.
 
 All positions in market mode use the same historical sigma. Individual
-disagreement forecasts are not added by this implementation. Those can be
-introduced through a separate forecast rule without redefining historical
-sigma as market IV.
+disagreement forecasts are handled separately by the option market valuation
+demand rule. Historical sigma itself is never relabelled as market IV.
 
 ## Logged observations
 

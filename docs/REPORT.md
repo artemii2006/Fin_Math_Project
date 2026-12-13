@@ -259,14 +259,16 @@ generator states. A simulation step proceeds as follows:
 2. All dealers post quotes using the selected reference and their own inventories;
    dealer order is randomised to determine priority at equal quote prices.
 3. Ordinary traders form decisions using the same available history.
-4. Their orders execute in random order through the market mechanism.
+4. Their orders execute in random order through the market mechanism. Then
+   the separate option market records actual premium transfers and positions.
 5. All connected hedgers receive the same public snapshot after ordinary trades
    and submit decisions before any hedge executes.
 6. Randomise hedger execution priority and execute their orders against remaining
    depth without refreshing quotes; retain order sequence within each decision.
 7. Calculate total executed flow and update the marking price; incorporate
    the completed close into the volatility estimate for the next interval.
-8. Return execution reports to hedgers and record trades, accounts, and the closing price.
+8. Cash-settle expired option positions atomically at the final mark, then
+   return execution reports and save trades, positions, accounts, and the close.
 
 A hedger may receive a partial fill or no fill. It does not observe the future
 final price of the current step when making its decision. In flow-reference
@@ -274,8 +276,8 @@ mode, its decision price is the reference updated by ordinary executed flow
 only; the final mark subsequently includes hedge flow as well. In last-trade
 mode, the decision price is the current last traded price.
 
-The integrated adapter `OptionBookHedger` uses the supplied `OptionPosition`
-objects to calculate Black–Scholes prices, Greeks, and aggregate delta at this
+The integrated adapter `OptionBookHedger` uses executed ledger positions when
+an option market is connected, or supplied `OptionPosition` objects otherwise, to calculate Black–Scholes prices, Greeks, and aggregate delta at this
 decision price and time. For a zero-based step index j, the hedge-phase clock
 is (j + 1) dt. Contract expiry is absolute time since the start of the run;
 remaining maturity is max(expiry_years - time_years, 0). Signed quantities
@@ -313,8 +315,9 @@ The reported residual is
 This holds the option Greek fixed at decision time; it is not a new delta
 calculated at the closing mark. The immutable option-book observation also
 refers to decision time. Spot account equity remains cash plus marked BTC;
-it excludes option value. The book is supplied at launch, and option trades,
-premium transfers, collateral, and expiry cash settlement are not implemented.
+it excludes option value. Supplied-book demonstrations remain available. The
+option-market mode instead records actual trades, premiums, and cash settlement
+on the shared accounts. Collateral and liquidation are not modelled.
 
 ## Algorithms
 
@@ -350,7 +353,9 @@ FOR j = 0, ..., steps - 1:
                        remaining quotes, ordinary trades, current time,
                        and decision_volatility from completed prior intervals
 
-    COLLECT all hedge decisions using public_snapshot and each own account
+    EXECUTE option-market trades and book premiums and positions on shared accounts
+    COLLECT all hedge decisions using public_snapshot, each own account,
+        and its immutable executed option positions
     VALIDATE all hedge decisions before the first hedge execution
     SHUFFLE hedger priority; preserve order sequence within each decision
     hedge_trades <- EXECUTE hedge orders using Algorithm 2 on remaining quotes
@@ -359,7 +364,10 @@ FOR j = 0, ..., steps - 1:
     IF order-flow anchoring: reference <- reference * exp(impact * Q / D)
     closing_spot <- reference in flow-mark mode, otherwise current last trade
     volatility <- rolling estimate including closing_spot, for the NEXT interval
-    CREATE execution reports with actual balances, fills, and final mark
+    SAVE actual post-hedge balances before settlement
+    PREPARE all expired option payments using the final mark
+    VALIDATE aggregate payer cash; COMMIT all payments and close positions once
+    CREATE reports distinguishing post-hedge and post-settlement balances
     NOTIFY every hedger, including agents that submitted no order
     APPEND one closing price and a complete immutable step record
 END FOR
@@ -496,7 +504,7 @@ than a research-scale simulation.
 ## Preliminary Technical and Empirical Validation
 
 Technical checks cover execution, budget constraints, reproducibility, history
-recording, and hedging agent integration. At the time of writing, all 173
+recording, and hedging agent integration. At the time of writing, all 220
 automated tests pass. Across the saved spot-only development runs, the maximum
 absolute reconciliation error was approximately 1.46 × 10^-10 model currency
 units for cash including collected fees, and approximately 1.31 × 10^-12 BTC
@@ -614,24 +622,50 @@ variability is explicitly exogenous; fully endogenous volatility is not claimed.
 Sensitivity to the width of the 99–101 valuation range has not been separately
 examined within this module.
 
-Short option positions are accepted as supplied exposures, but no funded
-option counterparty, premium transfer, or collateral is created. At expiry,
-positions are flagged as inactive and contribute zero to the adapter's option
-value and Greeks; this is not evidence that a payoff has been settled. Full
-option PnL or wealth cannot be inferred from these marks alone.
+In supplied-book mode, an initial short exposure still has no funded opening
+counterparty, so that demonstration cannot establish full option PnL. In
+option-market mode, positions arise from actual premium transfers between
+registered accounts and expired exposures are cash-settled. Short BTC remains
+prohibited; residual delta is reported. Short options have no collateral or
+liquidation model, and an unfunded settlement fails explicitly before any payment.
 
-The disagreement forecast generator and IV inversion functions exist as
-separate modules, but the default integrated run does not connect disagreement
-to option demand, transactions, or an emerging market IV. Its single option
-hedger represents approximately 0.83% of the 121-agent population; this
-demonstration does not establish a research population with at least 10%
-option agents. The legacy 120-agent comparison likewise remains a diagnostic
-control rather than a qualifying full options-market baseline.
+The complete-chain example has 120 spot agents, 14 funded option investors,
+and one hedging option market maker: 135 accounts in total. The 15 option
+accounts represent 11.11% of that population. This is separate from the
+121-account supplied-book example and the historical spot-only experiments.
 
-Complete options trading, calibration of the overall system, tests of the
-options hypotheses, and the final assessment of reproduced empirical properties
-belong to the integrated model. The technical and exploratory results presented
-here do not replace these stages.
+The valuation-demand mode connects disagreement to investor forecasts and
+option purchase decisions. Forecast factors have cross-sectional mean one;
+the maker does not directly raise IV when D increases. The model still needs
+calibration, explicit statistical hypotheses, and independent replicated tests.
+The quote rule is simplified, only one contract is used in the demonstration,
+and missing transaction-based IV must not be substituted with zero.
+
+### Complete-Chain Integration Check
+
+`python3 -m finmath.demo_option_market` executes option trading, ledger-based
+hedging, and settlement within the shared `run`. The default run uses 1,500
+steps, burn-in 300, seed 7, fourteen investors, D=0.4, quantity 0.1 contracts per
+accepted purchase, strike 100, multiplier 1, option fee 1%, and a dealer ask
+5% above its historical-volatility BS value. Expiry is at interval 1495.
+Investors have 1000 model currency units each; the option maker starts with
+10000 and 0.1 BTC. Historical sigma, rates zero, and the long-only BTC constraint
+are shared with the hedge adapter. Each investor can buy this contract once.
+
+The saved run in `output/option_market/` contains six actual option trades,
+twelve counterparty settlement records, and no active option positions after
+expiry. Maximum cash reconciliation error, including both collected-fee
+accounts, is approximately 5.82e-11 model currency units. These are technical
+checks from one run, not hypothesis tests. The saved spot-only comparisons and
+supplied-book hedge diagnostics above remain separate experiments.
+
+Settlement uses the first interval endpoint reaching expiry and that interval's
+final mark. The declared expiry and actual settlement time are both logged.
+All books' net payments are checked before any account changes. A repeated
+settlement cannot pay twice. Hedge reports preserve post-hedge cash separately
+from later settlement cash; future hedges use the actual updated balance.
+Option IV observations include spot, strike, maturity, and moneyness; only
+contracts within the declared 1% spot-ATM tolerance enter the ATM subset.
 
 ## References for This Section
 

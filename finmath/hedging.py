@@ -14,6 +14,7 @@ from typing import Protocol
 
 from finmath.market import Order, Portfolio, Trade
 from finmath.options.valuation import OptionBookSnapshot
+from finmath.options.positions import OptionPosition
 from finmath.volatility import VolatilityEstimate
 
 
@@ -69,10 +70,8 @@ class HedgeContext:
     hedge-impacted mark of this interval and no subsequent intervals.
     quotes are remaining posted depth; balance constraints are rechecked later.
 
-    option_positions (ADDED): optional immutable snapshot of option positions
-    per trader, keyed by trader_id. Populated by run() when option markets are
-    present; None otherwise. Backward compatible with hedge plugins that do
-    not read it.
+    option_positions is this account's immutable ledger view. None means
+    no option market is connected; an empty tuple means no actual exposure.
     """
 
     step: int
@@ -86,8 +85,7 @@ class HedgeContext:
     spot_trades: tuple[Trade, ...]
     fee_rate: float
     volatility: VolatilityEstimate | None = None
-    # ADDED: option positions exposed to hedgers; None when no option market.
-    option_positions: dict | None = None
+    option_positions: tuple[OptionPosition, ...] | None = None
 
 
 @dataclass(frozen=True)
@@ -140,6 +138,11 @@ class HedgeReport:
     executions: tuple[HedgeOrderExecution, ...]
     decision_volatility: VolatilityEstimate | None = None
     closing_volatility: VolatilityEstimate | None = None
+    after_settlement: HedgeAccount | None = None
+
+    @property
+    def settlement_cash_flow(self) -> float:
+        return self.after_settlement.cash - self.after.cash if self.after_settlement else 0.0
 
     @property
     def requested_btc(self) -> float:
@@ -240,5 +243,8 @@ def hedge_journal_rows(records):
                 volatility_floored=vol.floored if vol else None,
                 closing_market_volatility=closing_vol.annualized if closing_vol else None,
                 option_volatility_source=book.volatility_source if book else None,
+                option_position_source=book.position_source if book else None,
+                settlement_cash_flow=report.settlement_cash_flow,
+                cash_after_settlement=report.after_settlement.cash if report.after_settlement else report.after.cash,
             ))
     return rows

@@ -20,7 +20,7 @@ def config_with_option_market(steps=10, expiry_years=0.5, step_years=0.02):
         participants=(
             Participant(Fundamentalist("investor", 110.0, 0.5, 0.05), 10_000.0, 1.0),
             Participant(TrendFollower("mm", 0.1, 5, 0.02), 10_000.0, 5.0),
-            Participant(SpotDealer("dealer", 5.0, 1.0, 2.0, (1.0,)), 10_000.0, 10.0),
+                Participant(SpotDealer("dealer", 10.0, 1.0, 2.0, (1.0,)), 10_000.0, 10.0),
         ),
         steps=steps,
         burn_in=0,
