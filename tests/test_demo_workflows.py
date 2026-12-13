@@ -1,12 +1,9 @@
-"""Runnable team examples: partial fills and independent replication rows.
-
-Generated with OpenAI Codex, 2026-12-12.
-"""
+"""Runnable team examples: partial fills and independent replication rows."""
 
 import unittest
 
-from examples.participant2_hedge import demo_hedge
-from examples.participant3_batch import batch_rows
+from finmath.demo_hedge import demo_hedge
+from finmath.batch import batch_rows
 from finmath.diagnostics import comparison_configs
 
 

@@ -3,7 +3,6 @@
 Schema, timestamp units and checksum specification:
 https://github.com/binance/binance-public-data#data-information
 https://github.com/binance/binance-public-data#checksum
-Implementation generated with OpenAI Codex, 2026-12-12.
 No credentials or private endpoints are used.
 """
 

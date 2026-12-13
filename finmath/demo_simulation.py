@@ -1,6 +1,6 @@
 """Step-by-step teaching run: python3 -m finmath.demo_simulation.
 
-Not calibrated data or final project results. OpenAI Codex, 2026-12-12.
+Not calibrated data or final project results.
 """
 
 from finmath.agents import Fundamentalist, SpotDealer, TrendFollower

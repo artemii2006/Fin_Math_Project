@@ -1,10 +1,9 @@
 """Compare real daily BTCUSDT returns to independent mixed-market runs.
 
-Metric definitions follow FinMath Seminars 11–12: Pearson kurtosis (normal=3),
-lagged Pearson correlations, annualized standard deviation of log returns.
-No fitting or hypothesis testing is performed. Seed variation bands are
-empirical 5th–95th percentiles across runs, NOT confidence intervals.
-Implementation generated with OpenAI Codex, 2026-12-12.
+Metrics include Pearson kurtosis (normal=3), lagged Pearson correlations,
+and annualized standard deviation of log returns. No fitting or hypothesis
+testing is performed. Seed variation bands are empirical 5th–95th percentiles
+across runs, not confidence intervals.
 """
 
 import argparse

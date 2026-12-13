@@ -1,7 +1,4 @@
-"""External hedge lifecycle, immutable views, shared depth and feedback.
-
-Generated with OpenAI Codex, 2026-12-12.
-"""
+"""External hedge lifecycle, immutable views, shared depth and feedback."""
 
 from dataclasses import FrozenInstanceError, asdict, replace
 import json
@@ -14,7 +11,7 @@ from finmath.agents import Fundamentalist, SpotDealer
 from finmath.hedging import HedgeDecision, HedgeSpec
 from finmath.market import Market, Order, Portfolio, Side
 from finmath.simulation import Participant, SimulationConfig, run
-from examples.participant3_batch import batch_rows
+from finmath.batch import batch_rows
 
 
 class Probe:

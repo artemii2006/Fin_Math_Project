@@ -1,7 +1,4 @@
-"""Diagnostic classification and timestamp/burn-in alignment checks.
-
-Generated with OpenAI Codex, 2026-12-12.
-"""
+"""Diagnostic classification and timestamp/burn-in alignment checks."""
 
 from dataclasses import replace
 from math import log, sqrt

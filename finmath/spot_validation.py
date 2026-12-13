@@ -3,7 +3,6 @@
 Profiles are development stages, NOT one-factor causal experiments. Candidate
 choices were explored on seed 7; default validation uses fresh seeds 101–130.
 Public news is exogenous information, not endogenous volatility clustering.
-Implementation generated with OpenAI Codex, 2026-12-12.
 """
 
 import argparse

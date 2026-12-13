@@ -1,0 +1,27 @@
+[
+  {
+    "step": 0,
+    "trader_id": "option_account",
+    "option_book": {
+      "spot": 101.0,
+      "time_years": 0.0027397260273972603,
+      "positions": [
+        {
+          "contract_id": "call-100",
+          "quantity": -1.0,
+          "multiplier": 1.0,
+          "remaining_years": 0.0821917808219178,
+          "current_iv": 0.5,
+          "price_per_btc": 6.256141545856053,
+          "value": -6.256141545856053,
+          "delta_btc": -0.556099697998425,
+          "gamma": -0.027282364810849728,
+          "vega": -11.437290552142933,
+          "theta": 34.78842542943475,
+          "rho": -4.10218585906725,
+          "expired": false
+        }
+      ]
+    }
+  }
+]

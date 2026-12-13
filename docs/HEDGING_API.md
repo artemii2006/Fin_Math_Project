@@ -1,12 +1,15 @@
-# API внешнего хеджирующего агента
+# External BTC Hedging API
 
-Хедж-фаза реализована внутри `run(config, seed)`. Подключается через
-`SimulationConfig.hedgers` и работает как со старой моделью, так и с flow-mark.
-Опционные сделки, премии, обеспечение и экспирация этим API не реализуются.
+The hedge phase is part of `run(config, seed)` and is enabled through
+`SimulationConfig.hedgers`. It works with legacy and flow-based spot marking.
+The interface does not itself execute option trades, premiums, collateral,
+or expiry settlement.
 
-## Минимальное подключение
+For actual option-book calculations, use the factory
+`finmath.options.integration:make_hedger`; see [integrated options](INTEGRATED_OPTIONS.md).
+The fixed-delta factory below is an execution demonstration.
 
-Запускать из корня проекта:
+## Registration
 
 ```python
 from dataclasses import replace
@@ -18,7 +21,7 @@ config = replace(
     liquidity_config(steps=50, burn_in=10, public_news=True),
     hedgers=(HedgeSpec(
         trader_id="option_account",
-        factory="examples.participant2_hedge:make_hedger",
+        factory="finmath.demo_hedge:make_hedger",
         initial_cash=1000.0,
         initial_btc=0.1,
         parameters_json='{"option_delta_btc": -0.6, "max_slippage": 0.02}',
@@ -26,144 +29,128 @@ config = replace(
 )
 result = run(config, seed=7)
 report = result.analysis_records[0].hedge_reports[0]
-print(report.after.btc, report.residual_delta_at_decision)
 ```
 
-Это пример интерфейса с условной внешней дельтой, не исследовательский baseline.
-Каждый HedgeSpec регистрирует новый счёт USD/BTC. Его id должен отличаться от
-всех spot- и hedge-счетов. В итоговой популяции учитывать эти дополнительные
-агенты и минимальную долю типов, а не механически добавлять одного к baseline.
+Each specification creates a separate funded cash/BTC account. IDs must be
+unique across spot and hedge agents. Include hedge accounts when checking
+population proportions; adding one demonstration account does not establish
+an adequate share of option traders in a research baseline.
 
-## Фабрика и жизненный цикл
+## Factory lifecycle and reproducibility
 
-Фабрика — обычная функция доверенного локального модуля:
+A trusted local module provides `factory(parameters_dict, derived_seed)` and
+returns a new object with `on_step` and `on_execution` methods. The module must
+be importable. Invalid modules, JSON parameters, or interfaces fail the run.
 
-```python
-def make_hedger(parameters: dict, seed: int):
-    return MyHedger(parameters, seed)
-```
+Each run calls every factory afresh. Seeds are deterministically derived from
+the master seed and account ID. Stochastic agents should use a local
+`random.Random(seed)`. Global mutable state, singleton agents, and shared RNGs
+violate the contract; arbitrary Python plugins are not automatically isolated.
+Factories receive fresh parameter dictionaries.
 
-Строка `module:factory` и JSON-параметры сохраняются в `asdict(config)`.
-Перед запуском модуль должен импортироваться из текущего окружения.
-Неизвестный модуль, плохой JSON или неверный интерфейс приводят к ошибке запуска.
+`result.hedge_plugins` records IDs, factories, JSON parameters, seeds, and the
+SHA-256 of the factory module when available. Record other dependencies and
+external files separately. Immutable views prevent accidental live-state
+mutation, but are not a security boundary for trusted local Python code.
 
-Каждый `run` заново вызывает фабрику. Агент получает отдельный целочисленный
-seed, стабильно выведенный из master seed и id. Для случайности использовать
-собственный `random.Random(seed)`. Избегать глобального RNG, singleton-агентов
-и накопления состояния в модуле: произвольный Python-код автоматически
-изолировать невозможно. Фабрике передаётся новая копия JSON-параметров.
+## Decision callback
 
-В `result.hedge_plugins` сохраняются id, фабрика, параметры, seed и SHA-256
-файла модуля фабрики (если доступен). Зависимости и файлы, которые этот модуль
-сам читает, участник 2 должен учитывать в своём manifest отдельно.
+`on_step(context) -> HedgeDecision` is called once per step after ordinary
+spot fills and before the first hedge execution. All hedgers observe the same
+public market snapshot.
 
-## Метод `on_step(context) -> HedgeDecision`
-
-Вызывается один раз в каждом шаге, после обычных spot-сделок и до первой
-хеджирующей сделки. Все хеджеры видят один и тот же публичный снимок.
-
-| Поле `HedgeContext` | Содержание |
+| `HedgeContext` field | Meaning |
 |---|---|
-| `step` | Индекс интервала, начиная с 0 |
-| `time_years` | Время текущей фазы `(step+1)*step_years` |
-| `step_years` | Длительность интервала в годах |
-| `opening_spot` | Цена в начале интервала |
-| `spot` | Предварительная цена после обычных сделок, до хеджей |
-| `history` | Прошлые закрытия + текущая предварительная цена последним элементом |
-| `account` | Неизменяемые id, USD и BTC собственного счёта |
-| `quotes` | Неизменяемые копии оставшихся котировок после обычных сделок |
-| `spot_trades` | Обычные сделки текущего шага, ещё без хеджей |
-| `fee_rate` | Комиссия инициатора сделки |
+| `step` | Zero-based interval index |
+| `time_years` | `(step + 1) * step_years` |
+| `step_years` | Interval duration in years |
+| `opening_spot` | Price at the start of the interval |
+| `spot` | Provisional post-ordinary, pre-hedge spot |
+| `history` | Past closes followed by the current provisional spot |
+| `account` | Immutable own ID, cash, and BTC |
+| `quotes` | Immutable remaining quotes after ordinary trades |
+| `spot_trades` | Ordinary trades in the current interval |
+| `fee_rate` | Taker fee rate |
 
-Конечная цена, учитывающая собственный и чужие хеджи, ещё неизвестна.
-Будущие шаги не передаются. Нельзя использовать заранее сгенерированный
-полный путь цены в своём агенте. Все сведения текущего интервала относятся
-к объявленной внутритактовой последовательности, не к будущему закрытию.
-
-Пример решения:
+The final hedge-impacted mark and future observations are unavailable.
+Current-interval information follows this declared phase ordering, not a
+precomputed future price path.
 
 ```python
 from finmath.hedging import HedgeDecision
 from finmath.market import Order, Side
 
 def on_step(self, context):
-    # Здесь заменить константу расчётом Greeks реального опционного портфеля.
-    option_delta_btc = -0.6
-    change = -option_delta_btc - context.account.btc
+    delta = self.calculate_option_delta(context)
+    change = -delta - context.account.btc
     orders = ()
     if change:
         side = Side.BUY if change > 0 else Side.SELL
         limit = context.spot * (1.02 if change > 0 else 0.98)
         orders = (Order(context.account.trader_id, side, abs(change), limit),)
-    return HedgeDecision(orders, option_delta_btc=option_delta_btc)
+    return HedgeDecision(orders, option_delta_btc=delta)
 ```
 
-Дельта здесь агрегированная, знаковая, в BTC: уже учитывает количество,
-сторону контрактов и множитель. `orders` — tuple; пустой tuple означает
-«не торговать». `option_delta_btc` необязателен. `tag` — необязательная строка
-для диагностики. Заявки могут относиться только к собственному id.
+Delta is signed BTC-equivalent exposure, including contract quantities and
+multipliers. Orders must be a tuple and belong to the agent's own ID. An empty
+tuple means no order. Delta, a diagnostic tag, and an immutable `option_book`
+snapshot are optional. A negative BTC target may remain infeasible because
+short BTC is prohibited.
 
-Отрицательная целевая BTC-позиция может быть недостижима: short BTC по-прежнему
-запрещён. Движок исполнит только доступный объём и покажет неисполненный остаток.
+## Execution phase
 
-## Исполнение
+1. Collect and validate all decisions and order owners before any hedge fill.
+2. Shuffle hedger priority using a separate local RNG, retaining each agent's order sequence.
+3. Execute through the same `Market` on remaining depth, without another `begin_step`.
+4. Include actual hedge trades in the shared log, volume, fees, and signed flow.
+5. Calculate final marking using the combined flow exactly once.
+6. Call `on_execution(report)` for every agent, including empty decisions.
 
-1. Собрать решения всех хеджеров, проверить типы и владельцев всех заявок.
-2. Перемешать приоритет хеджеров отдельным RNG; порядок заявок внутри одного
-   решения сохранить. Основной RNG обычных spot-заявок не расходуется.
-3. Исполнить через тот же Market на оставшейся глубине. Нового `begin_step`
-   нет: ни котировки, ни запасы между фазами не пополняются.
-4. Включить фактические хедж-сделки в общий журнал, объём, комиссии и signed flow.
-5. Рассчитать конечный mark по суммарному потоку ровно один раз.
-6. Сформировать отчёты и вызвать `on_execution(report)` у каждого хеджера,
-   включая тех, кто отправил пустое решение.
+Posted remaining depth is not a separate guarantee of reserved funds.
+Multiple hedgers can request the same visible quantity; execution rechecks
+price limits, cash, and BTC. No cash, coins, or quotes are replenished between phases.
 
-Объём в `quotes` — оставшаяся заявленная глубина, не отдельная гарантия
-резервирования средств. Несколько хеджеров могут планировать покупку одного
-объёма; при исполнении повторно проверяются цена, деньги и BTC.
-Снимки не дают доступа к изменяемому Market или живым Portfolio.
+## Execution feedback and journal
 
-## Метод `on_execution(report)`
+`on_execution(report)` is a notification after all hedge fills and final
+marking. It cannot submit another order within the same interval. Agents can
+update their internal state for the next step. Callback errors stop the run
+rather than silently skipping a seed.
 
-Это уведомление после всех хеджей и конечного mark. Из него нельзя отправить
-дополнительную заявку в тот же шаг. Состояние стратегии можно обновить для
-следующего `on_step`. Ошибка callback завершает прогон; она не подавляется.
-
-| Поле / свойство `HedgeReport` | Содержание |
+| `HedgeReport` field or property | Meaning |
 |---|---|
-| `decision_spot`, `closing_spot` | Цена принятия решения и конечный mark |
-| `before`, `after` | Собственные USD/BTC до хедж-фазы и после неё |
-| `decision` | Исходное решение, дельта и tag |
-| `executions` | Отдельный результат для каждой входящей заявки |
-| `trades` | Все фактические сделки этого хеджера за фазу |
-| `residual_delta_at_decision` | Переданная дельта + фактический BTC после исполнения |
+| `decision_spot`, `closing_spot` | Decision price and final mark |
+| `before`, `after` | Actual own cash/BTC around the hedge phase |
+| `decision` | Orders, decision-time delta, tag, optional option-book snapshot |
+| `executions` | Result of each incoming order |
+| `trades` | Actual trades for this hedge account |
+| `requested_btc`, `filled_btc`, `unfilled_btc` | Total absolute quantities |
+| `signed_filled_btc` | Actual BTC balance change |
+| `residual_delta_at_decision` | Submitted option delta plus actual BTC after fills |
 
-Каждый `HedgeOrderExecution` хранит `order`, `trades`, `filled_quantity` и
-`unfilled_quantity`. Ноль сделок — допустимый результат.
+Each `HedgeOrderExecution` stores the order and actual trades and exposes
+`filled_quantity` and `unfilled_quantity`. Zero fills are valid. Cash and BTC
+are already updated by the engine: do not book trades again.
 
-**Деньги и BTC уже изменены движком: повторно проводить сделки нельзя.**
-`residual_delta_at_decision` держит опционную дельту фиксированной на момент
-решения. При изменении цены она не равна автоматически новому Greek:
-при необходимости пересчитать его по `closing_spot` в своём модуле.
+Residual delta holds the option Greek fixed at decision time; it is not a new
+Greek recalculated at `closing_spot`. If needed, recompute Greeks separately
+and label that observation explicitly.
 
-Все отчёты записываются в `StepRecord.hedge_reports`. `orders` и `trades`
-шага включают обе фазы в фактическом порядке. Для анализа после burn-in
-использовать отчёты из `result.analysis_records`.
+All reports appear in `StepRecord.hedge_reports`; step orders and trades include
+both phases in execution order. Use `result.analysis_records` to exclude
+burn-in, and `hedge_journal_rows(records)` for CSV-ready records.
 
-## Что остаётся участникам 1 и 2
+## Boundaries
 
-Плагин уже умеет принимать дельту и торговать BTC, но не бронирует опционные
-контракты. По-прежнему отдельно требуются id контрактов, позиции, премии у
-обеих сторон, обеспечение, расчёты и точный порядок экспирации.
-`Portfolio`/`equity` текущего ядра содержат только USD/BTC. Учёт опциона
-внутри своего агента сам по себе не изменяет общий денежный ledger.
-
-Минимальный проверяемый пример:
+Spot `Portfolio` and its equity contain cash and BTC only. An internal option
+book does not create a shared premium/settlement ledger. Full option trading
+requires funded counterparties, position transfers, collateral, and explicit
+expiry ordering.
 
 ```bash
-python3 -m examples.participant2_hedge
+python3 -m finmath.demo_hedge
 ```
 
-Обычная покупка расходует 0.15 BTC из 0.4. Затем `run` исполняет только
-0.25 BTC из запрошенного хеджа 0.5. BTC счёта растёт с 0.1 до 0.35,
-дельта -0.6 оставляет остаток -0.25 BTC при прежней оценке дельты.
+This executable example requests 0.5 BTC after an ordinary trade consumes
+0.15 BTC from an ask of 0.4. The hedge fills 0.25 BTC, holdings rise from 0.1
+to 0.35 BTC, and illustrative option delta -0.6 leaves residual delta -0.25 BTC.

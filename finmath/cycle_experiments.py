@@ -2,8 +2,6 @@
 
 No selection of a winning model or formal hypothesis tests. Controls preserve
 capital/counts; changed mechanisms and seed-level outputs are recorded.
-Source concepts: FinMath Seminar 11, sections 2, 3 and 5.
-Implementation generated with OpenAI Codex, 2026-12-12.
 """
 
 import argparse

@@ -1,4 +1,4 @@
-"""Strategy decisions and market integration. OpenAI Codex, 2026-12-11."""
+"""Strategy decisions and market integration."""
 
 import unittest
 

@@ -1,7 +1,4 @@
-"""Experimental controls, reference timing and spectral diagnostics.
-
-Generated with OpenAI Codex, 2026-12-12.
-"""
+"""Experimental controls, reference timing and spectral diagnostics."""
 
 from dataclasses import replace
 from math import cos, pi

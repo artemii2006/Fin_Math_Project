@@ -7,7 +7,7 @@ BTC order. It does NOT import finmath.market / Order / Side / Market:
   - avoids a circular dependency when integration lands;
   - lets the caller decide how to construct the engine's Order.
 
-Contract (see PARTICIPANT_2.md):
+Contract (see OPTIONS_GUIDE.md):
   option_delta_btc : signed delta of the option book, in BTC
   current_btc      : ACTUAL BTC position from the engine (from Trades)
   target_btc       : -option_delta_btc

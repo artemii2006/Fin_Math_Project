@@ -2,7 +2,6 @@
 
 No option valuation, contract trade, margin or settlement is implemented here.
 The signed option delta is an illustrative external input in BTC units.
-Generated with OpenAI Codex, 2026-12-12. Spot rules: Seminar 11, sections 2, 5.
 """
 
 from finmath.agents import Fundamentalist, SpotDealer
@@ -57,7 +56,7 @@ def demo_hedge():
         Participant(Fundamentalist("spot_trader", 110.0, 0.015, 0.5), 1000.0, 1.0),
         Participant(SpotDealer("dealer", 5.0, 1.0, 2.0, (0.4,)), 1000.0, 5.0),
     ), steps=1, burn_in=0, initial_history=(100.0,), fee_rate=0.001,
-        hedgers=(HedgeSpec("option_account", "examples.participant2_hedge:make_hedger",
+        hedgers=(HedgeSpec("option_account", "finmath.demo_hedge:make_hedger",
                            1000.0, 0.1, '{"option_delta_btc": -0.6, "buy_limit": 101.0}'),))
     result = run(config, seed=7)
     record = result.records[0]

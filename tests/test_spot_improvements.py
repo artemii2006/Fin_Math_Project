@@ -1,7 +1,4 @@
-"""Flow reference, budgeted noise trading and public-news information timing.
-
-Generated with OpenAI Codex, 2026-12-12.
-"""
+"""Flow reference, budgeted noise trading and public-news information timing."""
 
 from dataclasses import replace
 from math import exp, log

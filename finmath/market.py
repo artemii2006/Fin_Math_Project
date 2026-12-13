@@ -1,9 +1,4 @@
-"""Finite-depth dealer quotes with immediate-or-cancel incoming BTC orders.
-
-Initial implementation generated with OpenAI Codex, 2026-12-11.
-Conceptual reference: FinMath Seminar 11, sections 1 and 5 (dealer quotes).
-The matching and accounting implementation is new; team review is required.
-"""
+"""Finite-depth dealer quotes with immediate-or-cancel incoming BTC orders."""
 
 from dataclasses import dataclass
 from enum import Enum

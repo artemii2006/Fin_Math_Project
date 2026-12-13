@@ -1,7 +1,4 @@
-"""Dealer pricing, depth budgets and actual inventory feedback.
-
-Implementation generated with OpenAI Codex, 2026-12-11.
-"""
+"""Dealer pricing, depth budgets and actual inventory feedback."""
 
 import unittest
 

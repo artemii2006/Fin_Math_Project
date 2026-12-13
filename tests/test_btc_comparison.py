@@ -1,7 +1,4 @@
-"""Data timestamps, calendar integrity and stylized-fact estimators.
-
-Generated with OpenAI Codex, 2026-12-12.
-"""
+"""Data timestamps, calendar integrity and stylized-fact estimators."""
 
 from datetime import date, datetime, timezone
 from io import BytesIO

@@ -1,10 +1,8 @@
-"""BTC strategies adapted from FinMath Seminar 11, sections 2–5.
+"""BTC trading strategies with finite-resource orders.
 
-Source: FinMath_Seminar11.ipynb by Bashminova D. A., HSE FCS.
-Fundamental demand a*(v-p) and chartist demand b*sign(p[t]-p[t-tau])
-are adapted to USD/BTC prices and BTC quantities. Limit prices, order caps,
-and cash/inventory checks are project extensions.
-Implementation generated with OpenAI Codex, 2026-12-11.
+Fundamental demand uses an absolute or logarithmic valuation gap. Trend
+followers use directional or smoothed historical signals. Orders include
+limit prices, size caps and cash/inventory checks.
 """
 
 from collections.abc import Sequence
@@ -77,7 +75,7 @@ class Fundamentalist:
     def make_order(self, history: Sequence[float], portfolio: Portfolio,
                    fee_rate: float = 0.0) -> Order | None:
         spot = _check_inputs(history, portfolio, fee_rate)
-        # Seminar 11, section 2: D = a * (v - p).
+        # Linear demand: D = a * (v - p).
         gap = (log(self.fundamental_value) - log(spot) if self.relative_signal else
                self.fundamental_value - spot)
         demand = self.aggressiveness * gap
@@ -93,7 +91,7 @@ class TrendFollower:
 
     lookback counts observed time intervals, requiring lookback+1 prices.
     max_slippage bounds the allowed price move from the current observed spot;
-    it is a project execution rule, not part of the seminar's demand formula.
+    it is an execution constraint separate from the demand formula.
     signal_scale optionally replaces sign with tanh(log return / scale).
     """
 
@@ -121,10 +119,10 @@ class TrendFollower:
             return None
         past = history[-1 - self.lookback]
         _positive("Lookback price", past)
-        # Seminar 11, section 3: D = b * sign(p[t] - p[t-tau]).
+        # Directional demand: D = b * sign(p[t] - p[t-tau]).
         direction = 1 if spot > past else -1 if spot < past else 0
         # Optional project extension: a weak trend gives a small order rather
-        # than the seminar's full bang-bang order. No future returns are used.
+        # than a full bang-bang order. No future returns are used.
         signal = (direction if self.signal_scale is None else
                   tanh((log(spot) - log(past)) / self.signal_scale))
         demand = self.trade_size_btc * signal
@@ -135,7 +133,7 @@ class TrendFollower:
 
 @dataclass(frozen=True)
 class SpotDealer:
-    """Finite bid/ask ladders with the Seminar 11 section 5 inventory skew.
+    """Finite bid/ask ladders with the inventory-based quote skew.
 
     bid_i = mid - half_spread - sensitivity * inventory - i * level_spacing
     ask_i = mid + half_spread - sensitivity * inventory + i * level_spacing
@@ -218,10 +216,10 @@ class SpotDealer:
 class NoiseTrader:
     """Budgeted liquidity demand from a random target BTC wealth fraction.
 
-    Concept: noise trading, Seminar 11 section 4. Project extension: random
+    Random
     portfolio targets instead of unconstrained Gaussian order quantities.
     Target weights use independent Gaussian draws, clipped to [0, 1]; no
-    volatility clustering or fat tails are imposed. Codex, 2026-12-12.
+    volatility clustering or fat tails are imposed.
     """
 
     trader_id: str

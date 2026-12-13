@@ -1,7 +1,6 @@
-"""Build and verify a local team handoff archive; no publishing or messages.
+"""Build and verify a local project archive; no publishing or messages.
 
 Explicit allowlist excludes .git, environments and unrelated local files.
-Generated with OpenAI Codex, 2026-12-12.
 """
 
 import argparse
@@ -17,16 +16,16 @@ from zipfile import ZIP_DEFLATED, ZipFile
 def build(output: Path) -> Path:
     root = Path(__file__).resolve().parents[1]
     output.mkdir(parents=True, exist_ok=True)
-    directories = ("finmath", "tests", "examples", "docs", "scripts", "data",
+    directories = ("finmath", "tests", "docs", "scripts", "data",
                    "output/diagnostics", "output/btc_comparison", "output/cycle_experiments",
-                   "output/spot_validation")
+                   "output/spot_validation", "output/integrated_options", "output/integrated_partial")
     files = [root / name for name in ("README.md", "pyproject.toml", ".gitignore", ".gitattributes")]
     allowed_suffixes = {".py", ".md", ".toml", ".csv", ".json", ".png", ".zip", ".CHECKSUM"}
     for directory in directories:
         files.extend(p for p in (root / directory).rglob("*") if p.is_file()
                      and not p.is_symlink() and "__pycache__" not in p.parts
                      and p.suffix in allowed_suffixes)
-    checks = root / "output/handoff/checks.json"
+    checks = root / "output/bundle/checks.json"
     if checks.exists():
         files.append(checks)
     files = sorted(set(files))
@@ -38,8 +37,8 @@ def build(output: Path) -> Path:
         except PackageNotFoundError:
             dependencies[package] = None
     manifest = dict(
-        snapshot="participant1-2026-12-12",
-        status="Spot market and external BTC hedge hooks ready; option ledger and calibration pending",
+        snapshot="finmath-project",
+        status="Shared BTC simulation and option-book hedging ready; option settlement and calibration pending",
         created_at_utc=datetime.now(timezone.utc).isoformat(),
         python=platform.python_version(), dependencies=dependencies,
         file_count=len(files), files_sha256=hashes,
@@ -47,21 +46,21 @@ def build(output: Path) -> Path:
         checks=json.loads(checks.read_text()) if checks.exists() else None,
     )
     manifest_bytes = json.dumps(manifest, indent=2, ensure_ascii=False).encode("utf-8")
-    archive_path = output / "participant1_handoff.zip"
+    archive_path = output / "project_bundle.zip"
     prefix = "Fin_Math_Project/"
     with ZipFile(archive_path, "w", compression=ZIP_DEFLATED) as archive:
         for path in files:
             archive.write(path, prefix + str(path.relative_to(root)))
-        archive.writestr(prefix + "HANDOFF_MANIFEST.json", manifest_bytes)
+        archive.writestr(prefix + "BUNDLE_MANIFEST.json", manifest_bytes)
     with ZipFile(archive_path) as archive:
         if archive.testzip() is not None:
             raise RuntimeError("Archive integrity check failed")
         for name, expected in hashes.items():
             if hashlib.sha256(archive.read(prefix + name)).hexdigest() != expected:
                 raise RuntimeError(f"Archived content mismatch: {name}")
-    (output / "HANDOFF_MANIFEST.json").write_bytes(manifest_bytes)
+    (output / "BUNDLE_MANIFEST.json").write_bytes(manifest_bytes)
     digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
-    (output / "participant1_handoff.zip.sha256").write_text(f"{digest}  {archive_path.name}\n")
+    (output / "project_bundle.zip.sha256").write_text(f"{digest}  {archive_path.name}\n")
     print(f"Verified {len(files)} source/data/result files plus manifest")
     print(archive_path.resolve())
     return archive_path
@@ -70,7 +69,7 @@ def build(output: Path) -> Path:
 def main():
     root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--output", type=Path, default=root / "output/handoff")
+    parser.add_argument("--output", type=Path, default=root / "output/bundle")
     args = parser.parse_args()
     build(args.output)
 

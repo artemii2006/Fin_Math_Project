@@ -1,10 +1,9 @@
-# Доработка spot-модели: опциональные новые правила
+# Optional Spot Dynamics
 
-12 декабря 2026 года. Ветка разработки `codex/improve-spot-dynamics`.
-Сохраняются `run(config, seed)` и старые значения по умолчанию. Новые правила
-включаются явно; это кандидат для дальнейшей калибровки, не итоговая модель BTC.
+`run(config, seed)` and legacy defaults remain available. The optional rules
+below define a candidate for further calibration, not a final model of BTC.
 
-## Быстрый запуск
+## Quick start
 
 ```python
 from finmath.presets import liquidity_config
@@ -15,63 +14,64 @@ result = run(config, seed=101)
 print(result.realized_volatility)
 ```
 
-В кандидате 120 участников: 35 фундаменталистов, 35 трендовых, 20 шумовых,
-30 дилеров. Начальные общие деньги 120000 USD и 240 BTC, как в прежних
-диагностических сценариях. У каждого типа больше 10% популяции.
+The candidate contains 35 fundamentalists, 35 trend followers, 20 noise traders,
+and 30 dealers: 120 agents, each type above 10%. Initial aggregate cash is
+120,000 model currency units and aggregate BTC is 240, matching earlier
+composition diagnostics.
 
-## 1. Опора по исполненному потоку
+## Executed-flow reference
 
-При `dealer_anchor="order_flow"` дилерская опора обновляется по правилу:
+With `dealer_anchor="order_flow"`:
 
 ```text
-Q = сумма объёмов покупок инициаторов - сумма объёмов их продаж
-D = max(объём выставленных bid, объём выставленных ask, flow_depth_floor_btc)
+Q = executed buyer-initiated BTC - executed seller-initiated BTC
+D = max(total posted bid quantity, total posted ask quantity, flow_depth_floor_btc)
 m_next = m * exp(flow_impact * Q / D)
 ```
 
-Учитываются только исполненные BTC, не желаемый объём заявок. Сбалансированный
-поток или отсутствие сделок не меняют опору. Половина спреда в эту формулу
-не входит: нет автоматического прибавления ask/bid к опоре за каждый принт.
+Only actual fills enter Q; requested but unexecuted demand is excluded.
+Balanced flow and no trading leave the reference unchanged. The half-spread
+is not automatically added to the reference for each transaction.
+`flow_impact` is the log-reference change for a net volume equal to D.
+The depth floor prevents division by zero or vanishing quoted depth.
+This is a chosen impact mechanism, not an empirically established law;
+its parameters require calibration and sensitivity analysis.
 
-`flow_impact` — изменение логарифма опоры при потреблении объёма, равного D;
-`flow_depth_floor_btc` не даёт делить на нулевую/исчезающе малую глубину.
-Это выбранный механизм воздействия потока, не эмпирически установленный закон.
-Его коэффициенты ещё нужно калибровать и проверять на чувствительность.
+## Execution prices and marks
 
-## 2. Отдельно цена исполнения и оценочная цена
+With `price_mark="flow_reference"`, the post-flow reference is the closing mark
+for BTC valuations and subsequent signals. This does not imply a trade occurred
+at that price.
 
-При `price_mark="flow_reference"` закрытием шага считается новая опора после
-потока. В ней оцениваются BTC и формируются следующие сигналы. Это явно
-заданный mark, а не утверждение, что сделка исполнилась по этой цене.
+| Field | Meaning |
+|---|---|
+| `Trade.price` | Actual execution price used for cash transfers |
+| `StepRecord.last_trade_price` | Last known actual transaction price |
+| `StepRecord.closing_spot` | Selected closing mark |
+| `next_flow_reference` | Reference after the current flow |
+| `signed_flow_btc`, `quoted_depth_btc` | Inputs to the update |
 
-- `Trade.price` — реальная цена исполнения, по ней переводятся деньги.
-- `StepRecord.last_trade_price` — последняя известная цена реальной сделки.
-- `StepRecord.closing_spot` — выбранный mark на конец шага.
-- `next_flow_reference` — опора после текущего потока.
-- `signed_flow_btc`, `quoted_depth_btc` — входы обновления.
+Legacy `price_mark="last_trade"` retains its closing-price convention.
+Flow marking requires the order-flow dealer anchor. Marking never rebooks
+trades, fees, or cash flows. It exposes the updated reference without an extra
+last-print delay in strategy feedback. Both mark and transaction-price series
+are retained so apparent improvements cannot be attributed solely to changing
+the observed price definition.
 
-При старом `price_mark="last_trade"` сохраняется прежняя семантика цены
-закрытия. `flow_reference` разрешён только с `order_flow`. Комиссии и сделки
-не пересчитываются по mark, дополнительных денежных переводов из переоценки нет.
+## Relative signals and quotes
 
-Почему изменили порядок: если опора обновилась по потоку, а агенты продолжают
-смотреть на старый принт, в контуре реакции возникает лишнее запаздывание.
-Для диагностики сохраняются обе серии: нельзя объявлять улучшение только
-после сглаживания/переименования наблюдаемой цены.
-
-## 3. Сигналы и котировки в относительных единицах
-
-`Fundamentalist.relative_signal=True`:
+With `Fundamentalist.relative_signal=True`:
 
 ```text
 demand_btc = aggressiveness * log(value / spot)
 ```
 
-Коэффициент здесь измеряется в BTC на единицу лог-разрыва. В кандидате 0.5
-примерно соответствует прежнему 0.005 на USD при цене 100, но сохраняет смысл
-при смене денежной единицы. В абсолютном режиме формула семинара остаётся прежней.
+The coefficient is BTC per unit log gap. Near price 100, coefficient 0.5
+approximately corresponds locally to an absolute-gap coefficient of 0.005 per
+currency unit. Its interpretation remains stable under a change of currency
+units. The absolute mode remains available.
 
-`SpotDealer.relative_quotes=True`:
+With `SpotDealer.relative_quotes=True`:
 
 ```text
 skew = -inventory_sensitivity * (btc - target_btc)
@@ -79,19 +79,17 @@ bid_i = mid * exp(skew - half_spread - i*level_spacing)
 ask_i = mid * exp(skew + half_spread + i*level_spacing)
 ```
 
-Параметры spread/spacing/skew теперь относятся к лог-цене. В кандидате половина
-спреда 0.001 (около 10 bp), spacing 0.001 и sensitivity 0.0002 на BTC.
-Котировки положительны и масштабируются вместе с валютой. Старый абсолютный
-режим не меняется. Ресурсные ограничения по-прежнему проверяются при исполнении.
+Spreads, spacing, and skew are log-price quantities. Candidate half-spread and
+spacing are 0.001, approximately 10 basis points; sensitivity is 0.0002 per BTC.
+Quotes are positive and scale with the currency unit. Existing cash and BTC
+constraints still apply at execution.
 
-В кандидате `flow_impact=0.5`. При стартовой глубине D=9 BTC и суммарной
-чувствительности фундаменталистов 35*0.5=17.5 BTC локальная скорость реакции
-около `0.5*17.5/9 = 0.97`. Это ориентир настройки динамики вокруг равновесия,
-не подгонка к реальной волатильности или доказательство устойчивости всей модели.
+Candidate `flow_impact=0.5`, initial depth D=9 BTC, and total fundamentalist
+response 35*0.5=17.5 BTC imply a local response scale around 0.5*17.5/9=0.97.
+This is an equilibrium tuning heuristic, not a volatility fit or proof of
+stability for the full model.
 
-## 4. Шумовые трейдеры с конечным капиталом
-
-Идея noise trading из семинара 11 §4 адаптирована к целевой доле BTC:
+## Finite-capital noise traders
 
 ```text
 w = clip(N(target_weight, weight_noise), 0, 1)
@@ -99,114 +97,84 @@ desired_btc = w * (cash + btc*spot) / spot
 demand = desired_btc - current_btc
 ```
 
-Агент может пропустить шаг с заданной вероятностью. Заявка ограничивается
-максимальным объёмом, деньгами с комиссией, запасом BTC и предельной ценой.
-При плоской цене возможны новые желания торговать; встречная сделка не гарантируется.
-Новых денег/монет, автоматического пополнения запасов и бесплатного decay нет.
+An activity probability allows an agent to skip a step. Orders are capped by
+maximum size, cash including fees, BTC holdings, and the limit price. New demand
+can arise at a flat price, but a matching trade is not guaranteed. There is no
+outside cash or coin injection, automatic inventory refill, or free decay.
 
-Текущий preset: target_weight=1/11, weight_noise=0.03, cap=0.05 BTC,
-max_slippage=0.02, activity_probability=0.8. Генератор noise отдельный;
-глобальный RNG и поток новостей от него не зависят. В диагностике категория
-`noise_no_order` объединяет пропуск шага, нулевой сигнал и нехватку ресурсов;
-случайная цель не восстанавливается из будущего состояния RNG.
+The preset uses target weight 1/11, noise SD 0.03, cap 0.05 BTC, slippage 0.02,
+and activity probability 0.8. Noise uses a separate RNG, independent of global
+state and news draws. The diagnostic `noise_no_order` category aggregates
+skipped activity, zero demand, and resource limitations; the random target is
+not reconstructed by reading future RNG state.
 
-## 5. Обновление оценок по публичной информации — только opt-in
+## Optional public information
 
-`fundamental_anchor="public_news"`, `news_volatility=0.35`:
+With `fundamental_anchor="public_news"` and `news_volatility=0.35`:
 
 ```text
 log_factor += -0.5*sigma**2*dt + sigma*sqrt(dt)*Z,  Z ~ N(0,1)
 value_i(t) = initial_value_i * exp(log_factor)
 ```
 
-Информация приходит до формирования заявок шага. Сохраняются относительные
-различия оценок. Цена BTC напрямую на этот множитель не умножается: до неё
-информация доходит через заявки, сделки и обновление опоры.
+Information arrives before the step's orders. Relative valuations are preserved.
+BTC price is not directly multiplied by the factor; information affects it
+through demand, trades, and reference updates. This is an exogenous,
+constant-variance information process, without imposed heavy tails or clustering.
+The resulting volatility scale cannot be attributed exclusively to interactions
+between agents. Sigma 35% is illustrative, not calibrated. With `public_news=False`,
+preset fundamental valuations remain fixed.
 
-Важно: это **экзогенный** поток информации с постоянной дисперсией, без
-заданных тяжёлых хвостов или кластеризации. Воспроизведение масштаба колебаний
-при таком входе нельзя приписывать исключительно взаимодействию агентов.
-Sigma=35% — условный параметр, ещё не калиброванный по данным. При
-`public_news=False` в preset оценки остаются постоянными.
+## Smoothed trend response
 
-## 6. Мягкая реакция трендовых трейдеров
-
-При `TrendFollower.signal_scale=0.05`:
+With `TrendFollower.signal_scale=0.05`:
 
 ```text
 demand = trade_size_btc * tanh(log(spot / past) / signal_scale)
 ```
 
-Слабый тренд вызывает малую заявку, сильный приближает размер к cap.
-`signal_scale=None` сохраняет исходное sign-правило семинара. Горизонт,
-бюджетные ограничения и доступная история по-прежнему проверяются.
+Weak trends produce small orders and strong trends approach the maximum size.
+`signal_scale=None` retains the sign-based response. Lookback, resource limits,
+and available history are still checked.
 
-## Проверки и область применимости
+## Validation and findings
 
 ```bash
 python3 -m unittest discover -s tests -v
 python3 -m finmath.spot_validation
 ```
 
-По умолчанию проверяются пять стадий разработки на 30 новых seeds 101–130,
-по 1760 шагов с burn-in 300. Пилотные решения исследовались на seed 7;
-варианты меняют несколько механизмов, поэтому это не one-factor causal analysis.
-Модельные seeds новые, но реальные данные BTC уже просматривались раньше.
+Five development stages use 30 seeds each, 101–130, for 1,760 steps with burn-in
+300, leaving 1,460 returns. Candidate choices were explored on seed 7. These
+are development-stage comparisons, not one-factor causal experiments or formal
+hypothesis tests. Model seeds are fresh, but the empirical data were already explored.
 
-В `output/spot_validation/`: прогонные метрики, сводка, пути первого seed,
-ACF и график. Сравниваются marked spot и actual prints; отдельно учитываются
-шаги без сделок, объём и ошибки сохранения денег/BTC. Процентили по seeds
-не являются доверительными интервалами эффектов. Формальных тестов здесь нет.
+`output/spot_validation/` stores run metrics, summaries, paths, ACF, plots, and
+configuration/source manifests. Both marks and actual transaction prices are
+examined, with activity, volume, and cash/BTC reconciliation. Between-seed
+5th–95th percentiles are not effect confidence intervals.
 
-Ограничения, которые остаются: нет опционов/short BTC/маржи; капитал конечен;
-параметры требуют калибровки; сделки идут через дилеров, не через полный LOB.
-Смена длительности шага требует согласовать частоту решений и параметры.
-Новая схема mark не равна цене гарантированно исполнимой сделки.
-Гарантии воспроизведения stylized facts реального BTC пока нет.
-
-## Результаты проверки seeds 101–130
-
-Пять профилей по 30 прогонов, всего 150. Каждый прогон содержит 1460
-наблюдений после разогрева. Это сравнение стадий разработки, а не строгая
-атрибуция эффекта одной переменной и не тест гипотез проекта.
-
-| Показатель | Legacy | Кандидат с news + smooth | Реальный BTCUSDT |
+| Measure | Legacy | Public news + smooth trend | BTCUSDT |
 |---|---:|---:|---:|
-| Медианная годовая волатильность | 1.88% | 39.28% | 51.48% |
-| Медианная ACF доходностей, лаг 1 | 0.425 | 0.017 | -0.024 |
-| Медианная ACF actual prints, лаг 1 | 0.425 | 0.027 | -0.024 |
-| Pearson kurtosis | 1.01 | 3.15 | 7.33 |
-| Средняя доля шагов без сделок | 7.79% | 0% | — |
+| Median annualised volatility | 1.88% | 39.28% | 51.48% |
+| Median lag-1 return ACF | 0.425 | 0.017 | -0.024 |
+| Median lag-1 actual-print return ACF | 0.425 | 0.027 | -0.024 |
+| Median Pearson kurtosis | 1.01 | 3.15 | 7.33 |
+| Mean share of steps without trades | 7.79% | 0% | — |
 
-В кандидате ни один из 30 прогонов не имел шага без сделки после burn-in.
-Это результат конкретной конфигурации, не гарантия активности при любых
-параметрах. Контроль `flow_only` без ликвидности и обновления информации
-оказался хуже: медианная доля шагов без сделок 77.95%. Его не следует
-принимать как самостоятельное исправление. Вариант news без сглаживания
-тренда имеет ACF около -0.001 и волатильность 45.67%, но это также условная
-конфигурация, не автоматически выбранная калибровка.
+None of the 30 candidate runs had a post-burn-in no-trade step. This is a
+configuration-specific result, not a general activity guarantee. Flow-only
+control without liquidity and information changes was worse: median inactivity
+77.95%. News without trend smoothing produced ACF around -0.001 and volatility
+45.67%, but was not selected by a formal calibration procedure.
 
-Численная сверка по всем шагам: максимальная ошибка денег около 1.5e-10 USD,
-BTC около 1.4e-12. Переоценка не создала денежных средств или новых BTC.
-Старый seed 7 полностью воспроизвёл прежнюю сохранённую траекторию.
+Maximum cash and BTC reconciliation errors were around 1.5e-10 model currency
+units and 1.4e-12 BTC. Marking created no cash or coins, and legacy seed 7 exactly
+reproduced its saved price path.
 
-Ограничения интерпретации:
-
-- Снижение ACF подтверждается и на фактических принтах, но на отдельных лагах
-  остаётся структура: одного лаг-1 недостаточно для утверждения о белом шуме.
-- Годовой масштаб стал ближе к BTC при явно заданном экзогенном sigma=35%;
-  это не доказательство эндогенного происхождения такой волатильности.
-- Тяжёлые хвосты пока не воспроизведены. Кластеризацию и устойчивость выводов
-  нужно проверять отдельно после калибровки и интеграции опционов.
-- Изменения изучались разведочно; параметры и модель не выбирались по заранее
-  зарегистрированному статистическому протоколу. Это подготовка модели.
-
-## Для команды
-
-Участник 2 может продолжать использовать `Market.execute` и реальные `Trade`.
-Для оценки портфеля использовать явно выбранный spot mark, для денежных
-расчётов — только цены сделок. Внешний callback для BTC-хеджа уже реализован
-([HEDGING_API.md](HEDGING_API.md)); учёт опционных сделок пока отсутствует.
-Участнику 3 передаются неизменённый внешний интерфейс и новая функция
-`liquidity_config`; абсолютные и относительные параметры нельзя смешивать.
-Документированные прежние диагностические результаты относятся к legacy-режиму.
+Residual dependence remains at other lags. Heavy tails are not reproduced;
+clustering and robustness require separate assessment. The volatility scale
+partly reflects an explicitly exogenous input. Parameters are uncalibrated,
+and dealer execution is not a full LOB. Changes in interval duration require
+consistent changes to decision frequency and parameter interpretation.
+For option-book integration, see [INTEGRATED_OPTIONS.md](INTEGRATED_OPTIONS.md).

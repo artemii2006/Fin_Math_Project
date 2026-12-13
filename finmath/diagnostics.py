@@ -1,9 +1,6 @@
 """Run illustrative market ablations and export aligned diagnostic metrics.
 
-Conceptual sources: FinMath Seminar 11, sections 4–8 (agent comparisons),
-Seminar 12, sections 3 and 6 (replications and validation).
 These single-seed, uncalibrated runs are diagnostics, not hypothesis tests.
-Implementation generated with OpenAI Codex, 2026-12-12.
 """
 
 import argparse

@@ -1,7 +1,4 @@
-"""Simulation scheduling, independent state, timing and accounting checks.
-
-Generated with OpenAI Codex, 2026-12-12.
-"""
+"""Simulation scheduling, independent state, timing and accounting checks."""
 
 from dataclasses import replace
 from math import log, sqrt

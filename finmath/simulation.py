@@ -1,10 +1,4 @@
-"""Reproducible spot simulation built from the project's agents and market.
-
-Conceptual source: FinMath Seminar 11, sections 1–5 (agents and dealer quotes),
-and Seminar 12, sections 3 and 6 (replications and validation).
-Unlike Seminar 11's direct demand-to-price update, prices here come from trades.
-Implementation generated with OpenAI Codex, 2026-12-12.
-"""
+"""Reproducible spot simulation with a shared external hedging phase."""
 
 from dataclasses import dataclass, replace
 from math import exp, isfinite, log, sqrt

@@ -1,12 +1,13 @@
 """Option pricing, Greeks, implied volatility and hedging.
 
-This package is independent of the spot engine in finmath.market /
-finmath.simulation. Integration points (option positions, hedge callback)
-are added by mutual agreement with Participant 1; see PARTICIPANT_2.md.
+Pricing and position calculations are independent of the spot engine.
+The integration module connects them to shared-market hedge execution;
+see docs/OPTIONS_GUIDE.md.
 
 Units (must match the spot engine):
   spot, strike, payoff, premium : USD per 1 BTC
-  quantity                      : BTC (1 contract = 1 BTC unless stated)
+  quantity                      : signed number of option contracts
+  multiplier                    : BTC per contract
   time                          : years
   rate, volatility              : annualized, continuously compounded for r
 """

@@ -1,19 +1,8 @@
-"""End-to-end demonstration of Participant 2's independent layer.
+"""Standalone option calculations: python3 -m finmath.demo_options.
 
-Run:
-    python3 -m examples.participant2_options_demo
-
-Shows:
-  1. Black-Scholes pricing and Greeks for a call and a put.
-  2. Implied volatility round-trip (price -> IV -> price).
-  3. Portfolio delta from a mixed option book.
-  4. Hedge planning and order arguments (partial fill included).
-  5. Expiry payoff.
-
-This demo does NOT call finmath.market or finmath.simulation. It is the
-independent part of Participant 2's work: pricing, Greeks, IV, positions,
-hedge planning. Integration with the spot engine requires a callback in
-run(), agreed with Participant 1 (see PARTICIPANT_2.md).
+Demonstrates pricing, Greeks, IV inversion, portfolio delta, hedge planning
+and expiry payoff. The displayed partial fill is illustrative. For actual
+execution through the shared BTC market, run finmath.demo_integrated.
 """
 from finmath.options import (
     OptionType,

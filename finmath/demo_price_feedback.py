@@ -1,7 +1,6 @@
 """Isolate last-trade dealer reference feedback, without inventory skew.
 
 Run python3 -m finmath.demo_price_feedback. Teaching case, not market evidence.
-Implementation generated with OpenAI Codex, 2026-12-12.
 """
 
 from finmath.agents import Fundamentalist, SpotDealer

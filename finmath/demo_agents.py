@@ -1,7 +1,4 @@
-"""Run with python3 -m finmath.demo_agents. Teaching inputs, not calibration.
-
-Generated with OpenAI Codex, 2026-12-11. Agent rules: Seminar 11, sections 2–3.
-"""
+"""Run with python3 -m finmath.demo_agents. Teaching inputs, not calibration."""
 
 from finmath.agents import Fundamentalist, SpotDealer, TrendFollower
 from finmath.market import Market, Portfolio

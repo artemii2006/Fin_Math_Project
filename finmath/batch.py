@@ -1,7 +1,6 @@
 """Export one metrics row per independent spot-market run.
 
-Uncalibrated example, not final hypothesis tests. OpenAI Codex, 2026-12-12.
-Experimental guidance: FinMath Seminar 12, sections 3 and 6.
+Uncalibrated workflow demonstration, not final hypothesis tests.
 """
 
 import argparse
@@ -46,7 +45,7 @@ def main():
     parser.add_argument("--steps", type=int, default=1500)
     parser.add_argument("--burn-in", type=int, default=300)
     parser.add_argument("--first-seed", type=int, default=7)
-    parser.add_argument("--output", type=Path, default=Path("output/participant3_example"))
+    parser.add_argument("--output", type=Path, default=Path("output/batch"))
     args = parser.parse_args()
     if args.replications < 1 or args.steps - args.burn_in < 2:
         parser.error("Need positive replication count and at least two retained steps")

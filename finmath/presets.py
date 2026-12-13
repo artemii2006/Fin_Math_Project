@@ -1,8 +1,4 @@
-"""Explicit candidate configurations; none is a calibrated BTC baseline.
-
-Built from Seminar 11 concepts with project extensions documented in README.
-Generated with OpenAI Codex, 2026-12-12.
-"""
+"""Explicit candidate configurations; none is a calibrated BTC baseline."""
 
 from finmath.agents import Fundamentalist, NoiseTrader, SpotDealer, TrendFollower
 from finmath.simulation import Participant, SimulationConfig

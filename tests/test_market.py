@@ -1,4 +1,4 @@
-"""Accounting and execution checks. Generated with OpenAI Codex, 2026-12-11."""
+"""Accounting and execution checks."""
 
 import unittest
 

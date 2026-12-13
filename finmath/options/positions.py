@@ -1,8 +1,8 @@
 """Option contract / position dataclasses and portfolio delta aggregation.
 
-These are DESIGN placeholders for integration with Participant 1's engine.
-They are NOT wired into Portfolio yet (which has cash + btc only). The intent
-is to pin down the semantics BEFORE integration:
+Positions feed the shared simulation through the option-book hedge adapter.
+The spot Portfolio itself contains cash and BTC only; option premiums and
+settlement require a separate ledger. Position conventions:
 
   - OptionContract: id, type, strike, ABSOLUTE expiry time in years from
     simulation start (not "time to expiry"); multiplier is BTC per contract.
@@ -22,7 +22,8 @@ Units:
 
 Consistency with the engine:
   S, strike, r, q come from the same units as in pricing.py.
-  now_years comes from the simulation clock: now_years = step * step_years.
+  now_years comes from the simulation clock; in the hedge phase it equals
+  (step + 1) * step_years for zero-based step indices.
 """
 from __future__ import annotations
 

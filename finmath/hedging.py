@@ -2,7 +2,6 @@
 
 Factories are trusted local Python code, not sandboxed plugins. Views protect
 against accidental mutation of the live market; they are not a security boundary.
-Generated with OpenAI Codex, 2026-12-12. Delta-hedge concept: FinMath Seminar 7.
 """
 
 from dataclasses import dataclass
@@ -14,6 +13,7 @@ from pathlib import Path
 from typing import Protocol
 
 from finmath.market import Order, Portfolio, Trade
+from finmath.options.valuation import OptionBookSnapshot
 
 
 def _reject_json_constant(value):
@@ -86,6 +86,7 @@ class HedgeDecision:
     orders: tuple[Order, ...] = ()
     option_delta_btc: float | None = None
     tag: str = ""
+    option_book: OptionBookSnapshot | None = None
 
     def __post_init__(self):
         if not isinstance(self.orders, tuple) or not all(isinstance(o, Order) for o in self.orders):
@@ -94,6 +95,8 @@ class HedgeDecision:
             raise ValueError("option_delta_btc must be finite or None")
         if not isinstance(self.tag, str):
             raise ValueError("HedgeDecision.tag must be a string")
+        if self.option_book is not None and not isinstance(self.option_book, OptionBookSnapshot):
+            raise ValueError("option_book must be an OptionBookSnapshot or None")
 
 
 @dataclass(frozen=True)
@@ -126,6 +129,22 @@ class HedgeReport:
     after: HedgeAccount
     decision: HedgeDecision
     executions: tuple[HedgeOrderExecution, ...]
+
+    @property
+    def requested_btc(self) -> float:
+        return sum(e.order.quantity for e in self.executions)
+
+    @property
+    def filled_btc(self) -> float:
+        return sum(e.filled_quantity for e in self.executions)
+
+    @property
+    def unfilled_btc(self) -> float:
+        return sum(e.unfilled_quantity for e in self.executions)
+
+    @property
+    def signed_filled_btc(self) -> float:
+        return self.after.btc - self.before.btc
 
     @property
     def trades(self) -> tuple[Trade, ...]:
@@ -176,3 +195,30 @@ def load_hedgers(specs: tuple[HedgeSpec, ...], seed: int):
         info = HedgePluginInfo(spec.trader_id, spec.factory, spec.parameters_json, derived_seed, source_hash)
         loaded.append((spec, agent, info))
     return tuple(loaded)
+
+
+def hedge_journal_rows(records):
+    """One CSV-ready row per agent per step, including zero/partial fills.
+
+    Pass result.records for the complete log or result.analysis_records to
+    exclude burn-in. Option observations and residuals use decision-time Greeks.
+    """
+    rows = []
+    for record in records:
+        for report in record.hedge_reports:
+            book = report.decision.option_book
+            rows.append(dict(
+                step=report.step, time_years=report.time_years,
+                trader_id=report.before.trader_id,
+                decision_spot=report.decision_spot, closing_spot=report.closing_spot,
+                option_value_at_decision=book.value if book is not None else None,
+                option_delta_btc=report.decision.option_delta_btc,
+                requested_btc=report.requested_btc, filled_btc=report.filled_btc,
+                unfilled_btc=report.unfilled_btc, signed_filled_btc=report.signed_filled_btc,
+                btc_before=report.before.btc, btc_after=report.after.btc,
+                cash_before=report.before.cash, cash_after=report.after.cash,
+                residual_delta_at_decision=report.residual_delta_at_decision,
+                execution_count=len(report.trades),
+                hedge_fees=sum(t.fee for t in report.trades),
+            ))
+    return rows

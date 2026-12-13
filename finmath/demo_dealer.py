@@ -1,7 +1,6 @@
 """Dealer inventory examples: python3 -m finmath.demo_dealer.
 
-Teaching parameters, not calibration. Rule adapted from Seminar 11, section 5.
-Implementation generated with OpenAI Codex, 2026-12-11.
+Illustrative parameters, not a calibration.
 """
 
 from finmath.agents import SpotDealer
